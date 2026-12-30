@@ -1,0 +1,1628 @@
+html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="meta-apple-status">
+    <meta name="apple-mobile-web-app-title" content="Bolsas">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Bolsas Mundiales">
+    <meta name="theme-color" content="#020617" id="meta-theme-color">
+    <title>Bolsas Mundiales · Widget de Sesiones</title>
+
+    <!-- Icono vectorial embebido para pestañas y accesos rápidos -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M12 42 L24 30 L34 36 L50 18' fill='none' stroke='%2310b981' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='4.5' fill='%2334d399'/%3E%3C/svg%3E">
+
+    <!-- Aplicar tema guardado antes del primer pintado para evitar destello blanco -->
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('bolsas_widget_v4');
+                var parsed = raw ? JSON.parse(raw) : null;
+                var isDark = parsed && typeof parsed.theme === 'string' ? parsed.theme === 'dark' : true;
+                document.documentElement.classList.toggle('dark', isDark);
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <!-- Tipografías limpias (Inter + JetBrains Mono para números tabulares) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        try {
+            if (window.tailwind) {
+                window.tailwind.config = {
+                    darkMode: 'class',
+                    theme: {
+                        extend: {
+                            fontFamily: {
+                                sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                                mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                            },
+                            colors: {
+                                surface: {
+                                    light: '#ffffff',
+                                    dark: '#0b1120'
+                                }
+                            }
+                        }
+                    }
+                };
+            }
+        } catch (e) {
+            // Respaldo seguro si Tailwind CDN tarda o no está disponible
+        }
+    </script>
+
+    <style>
+        /* Colores base inmediatos (evitan pantalla blanca antes de hidratar Tailwind) */
+        html {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        html.dark {
+            background-color: #020617;
+            color: #f8fafc;
+        }
+
+        /* Bloqueo limpio a 1 única pantalla sin scroll */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Números tabulares estables para relojes y cuentas regresivas */
+        .tnum {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Áreas seguras para pantallas con notch o barra inferior en iOS/Android */
+        .safe-pad {
+            padding-top: max(0.5rem, env(safe-area-inset-top));
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+            padding-left: max(0.5rem, env(safe-area-inset-left));
+            padding-right: max(0.5rem, env(safe-area-inset-right));
+        }
+
+        /* Pulso sutil para mercados abiertos en vivo */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        /* Densidad ultracompacta automática en móviles pequeños o Web Widgets (~510px–700px de alto) */
+        @media (max-height: 700px) and (min-height: 501px) {
+            #app-shell {
+                gap: 0.25rem !important;
+            }
+            #app-header {
+                padding: 0.375rem 0.625rem !important;
+            }
+            #app-header-sub {
+                margin-top: 0.25rem !important;
+                padding-top: 0.25rem !important;
+            }
+            #markets-grid {
+                gap: 0.25rem !important;
+            }
+            .market-card {
+                padding: 0.25rem 0.5rem !important;
+                gap: 0.1875rem !important;
+                border-radius: 0.75rem !important;
+            }
+            .market-timebox {
+                padding: 0.1875rem 0.375rem !important;
+            }
+            #timeline-section {
+                padding: 0.375rem 0.625rem !important;
+            }
+            .timeline-row {
+                height: 13px !important;
+            }
+            .timeline-track {
+                height: 9px !important;
+            }
+        }
+
+        /* Red de seguridad en pantallas muy bajas (ej. móvil en horizontal): evita aplastamiento */
+        @media (max-height: 500px) {
+            html, body {
+                overflow-y: auto;
+                height: auto;
+                min-height: 100dvh;
+            }
+            #app-shell {
+                height: auto !important;
+                min-height: 100dvh;
+                overflow: visible !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-500/20">
+
+    <!-- CONTENEDOR PRINCIPAL DE 1 ÚNICA PANTALLA -->
+    <div id="app-shell" class="max-w-5xl w-full h-full mx-auto safe-pad sm:p-3 flex flex-col gap-1.5 sm:gap-2 overflow-hidden">
+
+        <!-- 1. CABECERA: RELOJ MAESTRO, ESTADO GLOBAL Y PRÓXIMO HITO -->
+        <header id="app-header" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 shadow-sm">
+            <!-- Fila Superior -->
+            <div class="flex items-center justify-between gap-2">
+                <!-- Reloj Maestro + Fecha -->
+                <div class="flex items-baseline gap-2 min-w-0">
+                    <span id="master-clock" class="font-mono tnum text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">--:--:--</span>
+                    <span id="tz-abbr-label" class="text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">LOC</span>
+                    <span id="current-date-display" class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate capitalize">Cargando...</span>
+                </div>
+
+                <!-- Controles: Zona Horaria, Instalar App y Tema -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <select id="tz-select" aria-label="Zona horaria" class="text-[11px] font-medium bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer max-w-[84px] sm:max-w-none">
+                        <option value="LOCAL">Auto</option>
+                        <option value="Europe/Madrid">Madrid</option>
+                        <option value="Europe/London">Londres</option>
+                        <option value="America/New_York">N. York</option>
+                        <option value="UTC">UTC</option>
+                        <option value="Asia/Tokyo">Tokio</option>
+                    </select>
+
+                    <!-- Botón discreto de instalación / estado de App (se oculta al abrir como App) -->
+                    <button id="install-btn" type="button" title="Añadir al móvil como App" aria-label="Añadir al móvil como App" class="relative p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="install-btn-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-950"></span>
+                    </button>
+
+                    <!-- Selector de tema claro / oscuro -->
+                    <button id="theme-toggle" type="button" aria-label="Cambiar tema claro u oscuro" class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800 active:scale-95 transition">
+                        <svg id="icon-sun" class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="icon-moon" class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fila Inferior: Estado Global + Solapamiento + Próximo Hito -->
+            <div id="app-header-sub" class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="global-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shrink-0">
+                        <span id="global-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <span id="global-status-text">Sincronizando</span>
+                    </span>
+                    <span id="overlap-pill" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 truncate"></span>
+                </div>
+
+                <!-- Próximo hito inminente -->
+                <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] shrink-0">
+                    <span class="text-slate-400 dark:text-slate-500 hidden sm:inline">Siguiente:</span>
+                    <span id="next-action-label" class="font-medium text-slate-600 dark:text-slate-300 truncate max-w-[115px] sm:max-w-none">--</span>
+                    <span id="next-action-time" class="font-mono tnum font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">--:--</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. CUADRÍCULA COMPACTA DE 6 BOLSAS MUNDIALES (2x3 EN MÓVIL, 3x2 EN TABLET/ESCRITORIO) -->
+        <section id="markets-grid" aria-label="Sesiones de bolsas mundiales" class="shrink-0 grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
+            <!-- Rellenado dinámicamente por initMarketCards() -->
+        </section>
+
+        <!-- 3. MAPA HORARIO 24H SIN SCROLL HORIZONTAL -->
+        <section id="timeline-section" aria-label="Línea de tiempo 24 horas" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <h2 class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Mapa 24h</h2>
+                    <span id="timeline-tz-tag" class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">LOC</span>
+                </div>
+                <div class="flex items-center gap-2.5 text-[9px] text-slate-500 dark:text-slate-400 shrink-0">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span>Sesión</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-blue-500/45"></span>Pre/Post</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-2.5 rounded-[1px] bg-rose-500"></span>Ahora</span>
+                </div>
+            </div>
+
+            <!-- Cabecera de horas alineada con las pistas -->
+            <div class="grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center mb-1">
+                <div></div>
+                <div class="flex justify-between text-[8px] sm:text-[9px] font-mono tnum text-slate-400 dark:text-slate-500 select-none">
+                    <span>00h</span>
+                    <span>06h</span>
+                    <span>12h</span>
+                    <span>18h</span>
+                    <span>24h</span>
+                </div>
+            </div>
+
+            <!-- Contenedor de filas + línea vertical "Ahora" -->
+            <div class="relative">
+                <div id="timeline-rows" class="space-y-1">
+                    <!-- Generado dinámicamente -->
+                </div>
+                <!-- Superposición de la línea de hora actual alineada exactamente a la columna de pistas -->
+                <div class="pointer-events-none absolute inset-0 grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr]">
+                    <div></div>
+                    <div class="relative h-full">
+                        <div id="timeline-now-line" class="absolute top-0 bottom-0 w-[1.5px] bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.85)] z-10 transition-all duration-500" style="left: 50%;">
+                            <span class="absolute -top-1 -left-[2.5px] w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PANEL INFERIOR AUTOADAPTABLE (AGENDA MACRO + PRÓXIMOS HITOS SIN SCROLL) -->
+        <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2 overflow-hidden">
+
+            <!-- Panel Principal: Agenda Macro (y pestaña móvil de Hitos) -->
+            <div class="lg:col-span-8 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-col overflow-hidden">
+                <!-- Barra de cabecera del panel -->
+                <div class="shrink-0 flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
+                    <!-- Selector móvil / Título escritorio -->
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <div class="lg:hidden inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800 text-[10px] font-semibold shrink-0">
+                            <button type="button" data-mobile-tab="events" class="mobile-tab-btn px-2 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Agenda</button>
+                            <button type="button" data-mobile-tab="milestones" class="mobile-tab-btn px-2 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition">Hitos</button>
+                        </div>
+                        <div class="hidden lg:flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Agenda Macro</h2>
+                        </div>
+                        <span id="weekend-agenda-pill" class="hidden text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">Ref.</span>
+                    </div>
+
+                    <!-- Controles de Agenda: Paginador, Filtro de Impacto y Botón + -->
+                    <div id="events-controls" class="flex items-center gap-1 shrink-0">
+                        <!-- Paginación inteligente (solo visible si hay más de 1 página) -->
+                        <div id="events-pager" class="hidden items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-1 py-0.5 text-[10px] font-mono tnum">
+                            <button type="button" id="pager-prev" aria-label="Página anterior" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">&lsaquo;</button>
+                            <span id="pager-label" class="px-1 text-slate-600 dark:text-slate-300">1/1</span>
+                            <button type="button" id="pager-next" aria-label="Página siguiente" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">&rsaquo;</button>
+                        </div>
+
+                        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800 text-[10px] font-semibold">
+                            <button type="button" data-impact="ALL" class="impact-filter-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">Todos</button>
+                            <button type="button" data-impact="HIGH" class="impact-filter-btn px-1.5 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition">Alto</button>
+                        </div>
+
+                        <button type="button" id="open-event-modal" title="Añadir evento personalizado" aria-label="Añadir evento personalizado" class="w-6 h-6 inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm leading-none active:scale-95 transition">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista paginada de Eventos Macro (se ajusta exactamente al alto disponible) -->
+                <div id="events-list" class="flex-1 min-h-0 flex flex-col justify-between divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden">
+                    <!-- Generado dinámicamente -->
+                </div>
+
+                <!-- Vista móvil de Próximos Hitos (alternable con pestaña) -->
+                <div id="mobile-milestones-list" class="hidden flex-1 min-h-0 flex-col gap-1.5 overflow-hidden">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Panel Lateral Escritorio: Próximos Hitos -->
+            <aside class="hidden lg:flex lg:col-span-4 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm flex-col overflow-hidden">
+                <div class="shrink-0 flex items-center justify-between mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
+                    <div class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Próximos Hitos</h2>
+                    </div>
+                    <span class="text-[9px] font-mono uppercase text-slate-400">En vivo</span>
+                </div>
+                <div id="upcoming-milestones" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </aside>
+        </section>
+    </div>
+
+    <!-- MODAL FLOTANTE: AÑADIR EVENTO PERSONALIZADO -->
+    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="add-event-form" class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Nuevo Evento</h3>
+                <button type="button" id="close-event-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="new-ev-time" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Hora (tu zona)</label>
+                    <input id="new-ev-time" type="time" required value="14:30" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                </div>
+                <div>
+                    <label for="new-ev-ccy" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Región / Divisa</label>
+                    <select id="new-ev-ccy" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
+                        <option value="USD">🇺🇸 USD</option>
+                        <option value="EUR">🇪🇺 EUR</option>
+                        <option value="GBP">🇬🇧 GBP</option>
+                        <option value="JPY">🇯🇵 JPY</option>
+                        <option value="CNY">🇨🇳 CNY</option>
+                        <option value="AUD">🇦🇺 AUD</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="new-ev-title" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Título del evento</label>
+                <input id="new-ev-title" type="text" required maxlength="42" placeholder="Ej: Resultados Nvidia / IPC EE.UU." class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="new-ev-forecast" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Previsión</label>
+                    <input id="new-ev-forecast" type="text" maxlength="12" placeholder="Ej: 2.8%" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
+                </div>
+                <div>
+                    <label for="new-ev-prev" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Anterior</label>
+                    <input id="new-ev-prev" type="text" maxlength="12" placeholder="Ej: 2.9%" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <select id="new-ev-impact" class="flex-1 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
+                    <option value="HIGH">Impacto Alto</option>
+                    <option value="MEDIUM">Impacto Medio</option>
+                </select>
+                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl active:scale-95 transition">Guardar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL FLOTANTE: INSTALAR COMO APP EN EL MÓVIL -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="install-env-badge" class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Tener como App en el Móvil</h3>
+                </div>
+                <button type="button" id="close-install-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1">&times;</button>
+            </div>
+            <div id="install-modal-body" class="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                <!-- Rellenado dinámicamente según dispositivo y protocolo -->
+            </div>
+            <button type="button" id="native-install-trigger" class="hidden w-full py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl active:scale-[0.98] transition">
+                Instalar App ahora (1 toque)
+            </button>
+        </div>
+    </div>
+
+    <!-- MOTOR PRINCIPAL DE HORARIOS, SESIONES, MAPA 24H E INTERACCIÓN -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 0. ICONOS PNG (180/192/512) Y MANIFIESTO MISMO ORIGEN (BLOB URL)
+            // =========================================================================
+            function createAppIconPng(size) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return '';
+
+                const scale = size / 256;
+                ctx.scale(scale, scale);
+
+                const grad = ctx.createLinearGradient(0, 0, 256, 256);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#020617');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 256, 256);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                ctx.lineWidth = 2;
+                for (let i = 64; i < 256; i += 64) {
+                    ctx.beginPath();
+                    ctx.moveTo(28, i);
+                    ctx.lineTo(228, i);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 16;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(42, 174);
+                ctx.lineTo(94, 126);
+                ctx.lineTo(138, 150);
+                ctx.lineTo(206, 76);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+                ctx.beginPath();
+                ctx.arc(206, 76, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(206, 76, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                return canvas.toDataURL('image/png');
+            }
+
+            (function setupStandaloneAppMeta() {
+                try {
+                    const icon180 = createAppIconPng(180);
+                    const icon192 = createAppIconPng(192);
+                    const icon512 = createAppIconPng(512);
+                    if (!icon192) return;
+
+                    const appleLink = document.createElement('link');
+                    appleLink.rel = 'apple-touch-icon';
+                    appleLink.sizes = '180x180';
+                    appleLink.href = icon180;
+                    document.head.appendChild(appleLink);
+
+                    const isHttp = window.location.protocol === 'https:' || window.location.protocol === 'http:';
+                    const startUrl = isHttp ? window.location.href.split('#')[0] : './';
+                    const manifest = {
+                        name: 'Bolsas Mundiales',
+                        short_name: 'Bolsas',
+                        description: 'Sesiones de bolsa mundiales, relojes y agenda macro en tiempo real.',
+                        start_url: startUrl,
+                        display: 'standalone',
+                        orientation: 'portrait',
+                        background_color: '#020617',
+                        theme_color: '#020617',
+                        icons: [
+                            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                        ]
+                    };
+                    if (isHttp) {
+                        manifest.scope = new URL('./', startUrl).href;
+                    }
+
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const manifestLink = document.createElement('link');
+                    manifestLink.rel = 'manifest';
+                    manifestLink.href = URL.createObjectURL(blob);
+                    document.head.appendChild(manifestLink);
+                } catch (err) {
+                    // Continuar si el entorno bloquea Blob o canvas
+                }
+            })();
+
+            // =========================================================================
+            // 1. PERSISTENCIA SEGURA (Protegida frente a iframes o navegación privada)
+            // =========================================================================
+            const STORAGE_KEY = 'bolsas_widget_v4';
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return {};
+                    const parsed = JSON.parse(raw);
+                    return parsed && typeof parsed === 'object' ? parsed : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveState(partial) {
+                try {
+                    const current = loadState();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, current, partial)));
+                } catch (e) {
+                    // Ignorar si localStorage no está disponible
+                }
+            }
+
+            const saved = loadState();
+
+            // =========================================================================
+            // 2. DEFINICIÓN DE MERCADOS Y AGENDA MACRO BASE (HORAS LOCALES REALES)
+            // =========================================================================
+            const MARKETS = [
+                {
+                    id: 'nyse',
+                    name: 'NYSE / NASDAQ',
+                    short: 'NYSE',
+                    flag: '🇺🇸',
+                    index: 'S&P 500',
+                    tz: 'America/New_York',
+                    preOpen: 240,    // 04:00
+                    open: 570,       // 09:30
+                    close: 960,      // 16:00
+                    postClose: 1200  // 20:00
+                },
+                {
+                    id: 'lse',
+                    name: 'Londres',
+                    short: 'LSE',
+                    flag: '🇬🇧',
+                    index: 'FTSE 100',
+                    tz: 'Europe/London',
+                    open: 480,       // 08:00
+                    close: 990       // 16:30
+                },
+                {
+                    id: 'eu',
+                    name: 'Europa / Madrid',
+                    short: 'EUR',
+                    flag: '🇪🇺',
+                    index: 'IBEX / DAX',
+                    tz: 'Europe/Madrid',
+                    open: 540,       // 09:00
+                    close: 1050      // 17:30
+                },
+                {
+                    id: 'tse',
+                    name: 'Tokio',
+                    short: 'TSE',
+                    flag: '🇯🇵',
+                    index: 'Nikkei 225',
+                    tz: 'Asia/Tokyo',
+                    open: 540,       // 09:00
+                    lunchStart: 690, // 11:30
+                    lunchEnd: 750,   // 12:30
+                    close: 930       // 15:30 (horario actual TSE)
+                },
+                {
+                    id: 'hkex',
+                    name: 'Hong Kong',
+                    short: 'HKEX',
+                    flag: '🇭🇰',
+                    index: 'Hang Seng',
+                    tz: 'Asia/Hong_Kong',
+                    open: 570,       // 09:30
+                    lunchStart: 720, // 12:00
+                    lunchEnd: 780,   // 13:00
+                    close: 960       // 16:00
+                },
+                {
+                    id: 'asx',
+                    name: 'Sídney',
+                    short: 'ASX',
+                    flag: '🇦🇺',
+                    index: 'ASX 200',
+                    tz: 'Australia/Sydney',
+                    open: 600,       // 10:00
+                    close: 960       // 16:00
+                }
+            ];
+
+            const DEFAULT_EVENTS = [
+                { id: 1, utcMins: 60,  ccy: 'JPY', title: 'PMI Manufacturero Japón', impact: 'MEDIUM', forecast: '50.2', prev: '49.8' },
+                { id: 2, utcMins: 420, ccy: 'GBP', title: 'IPC Reino Unido (YoY)', impact: 'HIGH', forecast: '2.4%', prev: '2.5%' },
+                { id: 3, utcMins: 540, ccy: 'EUR', title: 'Confianza Inversor Eurozona', impact: 'MEDIUM', forecast: '14.2', prev: '13.5' },
+                { id: 4, utcMins: 600, ccy: 'EUR', title: 'Inflación Eurozona (IPC Flash)', impact: 'HIGH', forecast: '2.2%', prev: '2.3%' },
+                { id: 5, utcMins: 810, ccy: 'USD', title: 'IPC Subyacente EE.UU. (MoM)', impact: 'HIGH', forecast: '0.2%', prev: '0.3%' },
+                { id: 6, utcMins: 810, ccy: 'USD', title: 'Peticiones Semanales Desempleo', impact: 'MEDIUM', forecast: '218K', prev: '221K' },
+                { id: 7, utcMins: 900, ccy: 'USD', title: 'ISM Servicios EE.UU.', impact: 'HIGH', forecast: '52.8', prev: '52.1' },
+                { id: 8, utcMins: 1140, ccy: 'USD', title: 'Decisión de Tipos / Actas Fed', impact: 'HIGH', forecast: '4.25%', prev: '4.25%' }
+            ];
+
+            const FLAGS_BY_CCY = {
+                USD: '🇺🇸',
+                EUR: '🇪🇺',
+                GBP: '🇬🇧',
+                JPY: '🇯🇵',
+                CNY: '🇨🇳',
+                AUD: '🇦🇺'
+            };
+
+            // =========================================================================
+            // 3. ESTADO DE LA APLICACIÓN Y REFERENCIAS DOM
+            // =========================================================================
+            let detectedLocalTz = 'UTC';
+            try {
+                detectedLocalTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            } catch (e) {
+                detectedLocalTz = 'UTC';
+            }
+
+            let tzPreference = typeof saved.tzPreference === 'string' ? saved.tzPreference : 'LOCAL';
+            let selectedTimeZone = tzPreference === 'LOCAL' ? detectedLocalTz : tzPreference;
+            let impactFilter = 'ALL';
+            let activeMobileTab = 'events';
+            let highlightedMarketId = null;
+            let currentEventsPage = 0;
+
+            const customEvents = Array.isArray(saved.customEvents) ? saved.customEvents : [];
+            let macroEvents = [...DEFAULT_EVENTS, ...customEvents];
+
+            const htmlEl = document.documentElement;
+            const metaThemeColor = document.getElementById('meta-theme-color');
+            const metaAppleStatus = document.getElementById('meta-apple-status');
+            const masterClockEl = document.getElementById('master-clock');
+            const tzAbbrLabelEl = document.getElementById('tz-abbr-label');
+            const currentDateEl = document.getElementById('current-date-display');
+            const tzSelectEl = document.getElementById('tz-select');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const globalStatusBadge = document.getElementById('global-status-badge');
+            const globalStatusDot = document.getElementById('global-status-dot');
+            const globalStatusText = document.getElementById('global-status-text');
+            const overlapPill = document.getElementById('overlap-pill');
+            const nextActionLabel = document.getElementById('next-action-label');
+            const nextActionTime = document.getElementById('next-action-time');
+            const marketsGridEl = document.getElementById('markets-grid');
+            const timelineRowsEl = document.getElementById('timeline-rows');
+            const timelineNowLineEl = document.getElementById('timeline-now-line');
+            const timelineTzTagEl = document.getElementById('timeline-tz-tag');
+            const eventsListEl = document.getElementById('events-list');
+            const eventsControlsEl = document.getElementById('events-controls');
+            const eventsPagerEl = document.getElementById('events-pager');
+            const pagerPrevBtn = document.getElementById('pager-prev');
+            const pagerNextBtn = document.getElementById('pager-next');
+            const pagerLabelEl = document.getElementById('pager-label');
+            const weekendAgendaPill = document.getElementById('weekend-agenda-pill');
+            const mobileMilestonesEl = document.getElementById('mobile-milestones-list');
+            const upcomingMilestonesEl = document.getElementById('upcoming-milestones');
+
+            function applyTheme(isDark) {
+                htmlEl.classList.toggle('dark', isDark);
+                if (metaThemeColor) {
+                    metaThemeColor.setAttribute('content', isDark ? '#020617' : '#f1f5f9');
+                }
+                if (metaAppleStatus) {
+                    metaAppleStatus.setAttribute('content', isDark ? 'black-translucent' : 'default');
+                }
+            }
+            applyTheme(saved.theme ? saved.theme === 'dark' : true);
+            if (tzSelectEl) tzSelectEl.value = tzPreference;
+
+            // =========================================================================
+            // 4. UTILIDADES DE TIEMPO, SANITIZACIÓN Y ZONAS HORARIAS IANA (CON DST)
+            // =========================================================================
+            const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+            function escapeHtml(str) {
+                return String(str).replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                });
+            }
+
+            function pad2(n) {
+                return String(Math.floor(Math.abs(n))).padStart(2, '0');
+            }
+
+            function minsToHHMM(mins) {
+                const norm = ((Math.round(mins) % 1440) + 1440) % 1440;
+                return `${pad2(Math.floor(norm / 60))}:${pad2(norm % 60)}`;
+            }
+
+            function formatCountdown(totalSecs) {
+                const s = Math.max(0, Math.floor(totalSecs));
+                const days = Math.floor(s / 86400);
+                const hrs = Math.floor((s % 86400) / 3600);
+                const mins = Math.floor((s % 3600) / 60);
+                const secs = s % 60;
+
+                if (days > 0) return `${days}d ${pad2(hrs)}h`;
+                if (hrs > 0) return `${pad2(hrs)}h ${pad2(mins)}m`;
+                return `${pad2(mins)}m ${pad2(secs)}s`;
+            }
+
+            function getZonedParts(date, timeZone) {
+                try {
+                    const fmt = new Intl.DateTimeFormat('en-US', {
+                        timeZone: timeZone,
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        weekday: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                    const parts = fmt.formatToParts(date);
+                    const map = {};
+                    for (let i = 0; i < parts.length; i++) {
+                        map[parts[i].type] = parts[i].value;
+                    }
+                    const year = Number(map.year);
+                    const month = Number(map.month);
+                    const day = Number(map.day);
+                    const hour = Number(map.hour) % 24;
+                    const minute = Number(map.minute);
+                    const second = Number(map.second);
+                    const weekday = WEEKDAY_MAP[map.weekday] !== undefined ? WEEKDAY_MAP[map.weekday] : date.getDay();
+
+                    return {
+                        year, month, day, weekday, hour, minute, second,
+                        totalMinutes: hour * 60 + minute,
+                        totalSeconds: hour * 3600 + minute * 60 + second
+                    };
+                } catch (e) {
+                    const hour = date.getHours();
+                    const minute = date.getMinutes();
+                    const second = date.getSeconds();
+                    return {
+                        year: date.getFullYear(),
+                        month: date.getMonth() + 1,
+                        day: date.getDate(),
+                        weekday: date.getDay(),
+                        hour, minute, second,
+                        totalMinutes: hour * 60 + minute,
+                        totalSeconds: hour * 3600 + minute * 60 + second
+                    };
+                }
+            }
+
+            function getUtcOffsetMinutes(date, timeZone) {
+                const p = getZonedParts(date, timeZone);
+                const asUtcMs = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+                const actualUtcMs = Math.floor(date.getTime() / 1000) * 1000;
+                return Math.round((asUtcMs - actualUtcMs) / 60000);
+            }
+
+            function getOffsetDiffMinutes(date, fromTz, toTz) {
+                return getUtcOffsetMinutes(date, toTz) - getUtcOffsetMinutes(date, fromTz);
+            }
+
+            function getTzShortLabel(date, timeZone) {
+                try {
+                    const parts = new Intl.DateTimeFormat('es-ES', {
+                        timeZone: timeZone,
+                        timeZoneName: 'short'
+                    }).formatToParts(date);
+                    const tzPart = parts.find(p => p.type === 'timeZoneName');
+                    if (tzPart && tzPart.value) return tzPart.value.slice(0, 7);
+                } catch (e) {}
+                return 'LOC';
+            }
+
+            function normalizeSegments(startMin, endMin) {
+                const dur = endMin - startMin;
+                if (dur <= 0) return [];
+                const s = ((startMin % 1440) + 1440) % 1440;
+                if (s + dur <= 1440) {
+                    return [[s, s + dur]];
+                }
+                return [[s, 1440], [0, (s + dur) - 1440]];
+            }
+
+            // =========================================================================
+            // 5. MOTOR DE EVALUACIÓN DE SESIONES DE BOLSA
+            // =========================================================================
+            function evaluateMarket(market, now) {
+                const p = getZonedParts(now, market.tz);
+                const curSecs = p.totalSeconds;
+                const openSecs = market.open * 60;
+                const closeSecs = market.close * 60;
+                const preSecs = market.preOpen !== undefined ? market.preOpen * 60 : null;
+                const postSecs = market.postClose !== undefined ? market.postClose * 60 : null;
+                const lunchStartSecs = market.lunchStart !== undefined ? market.lunchStart * 60 : null;
+                const lunchEndSecs = market.lunchEnd !== undefined ? market.lunchEnd * 60 : null;
+
+                const isWeekend = p.weekday === 0 || p.weekday === 6;
+
+                let status = 'CLOSED';
+                let label = 'Cerrado';
+                let nextAction = 'Abre';
+                let secondsToNext = 0;
+                let progress = 0;
+
+                if (isWeekend) {
+                    const daysToMon = p.weekday === 6 ? 2 : 1;
+                    secondsToNext = (daysToMon * 86400 - curSecs) + openSecs;
+                } else if (curSecs >= openSecs && curSecs < closeSecs) {
+                    if (lunchStartSecs !== null && curSecs >= lunchStartSecs && curSecs < lunchEndSecs) {
+                        status = 'LUNCH';
+                        label = 'Pausa';
+                        nextAction = 'Reanuda';
+                        secondsToNext = lunchEndSecs - curSecs;
+                        progress = ((lunchStartSecs - openSecs) / (closeSecs - openSecs)) * 100;
+                    } else {
+                        status = 'OPEN';
+                        label = 'Abierto';
+                        if (lunchStartSecs !== null && curSecs < lunchStartSecs) {
+                            nextAction = 'Pausa';
+                            secondsToNext = lunchStartSecs - curSecs;
+                        } else {
+                            nextAction = 'Cierra';
+                            secondsToNext = closeSecs - curSecs;
+                        }
+                        progress = Math.min(100, Math.max(0, ((curSecs - openSecs) / (closeSecs - openSecs)) * 100));
+                    }
+                } else if (preSecs !== null && curSecs >= preSecs && curSecs < openSecs) {
+                    status = 'PRE';
+                    label = 'Pre';
+                    nextAction = 'Abre';
+                    secondsToNext = openSecs - curSecs;
+                    progress = Math.min(100, Math.max(0, ((curSecs - preSecs) / (openSecs - preSecs)) * 100));
+                } else if (postSecs !== null && curSecs >= closeSecs && curSecs < postSecs) {
+                    status = 'POST';
+                    label = 'Post';
+                    nextAction = 'Fin Post';
+                    secondsToNext = postSecs - curSecs;
+                    progress = Math.min(100, Math.max(0, ((curSecs - closeSecs) / (postSecs - closeSecs)) * 100));
+                } else {
+                    // Día hábil fuera de horario
+                    if (curSecs < openSecs) {
+                        secondsToNext = openSecs - curSecs;
+                    } else {
+                        const daysToNextOpen = p.weekday === 5 ? 3 : 1;
+                        secondsToNext = (daysToNextOpen * 86400 - curSecs) + openSecs;
+                    }
+                }
+
+                const offsetDiff = getOffsetDiffMinutes(now, market.tz, selectedTimeZone);
+                const convertedOpen = minsToHHMM(market.open + offsetDiff);
+                const convertedClose = minsToHHMM(market.close + offsetDiff);
+
+                return {
+                    market,
+                    status,
+                    label,
+                    nextAction,
+                    secondsToNext,
+                    progress,
+                    offsetDiff,
+                    convertedOpen,
+                    convertedClose,
+                    shortLocalTimeStr: `${pad2(p.hour)}:${pad2(p.minute)}`,
+                    localTimeStr: `${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`
+                };
+            }
+
+            // =========================================================================
+            // 6. RENDERIZADO EFICIENTE (SIN RECONSTRUIR DOM CADA SEGUNDO)
+            // =========================================================================
+            function renderHeader(now, evaluatedMarkets) {
+                const p = getZonedParts(now, selectedTimeZone);
+                masterClockEl.textContent = `${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
+
+                const abbr = getTzShortLabel(now, selectedTimeZone);
+                tzAbbrLabelEl.textContent = abbr;
+                timelineTzTagEl.textContent = abbr;
+
+                try {
+                    const dateStr = new Intl.DateTimeFormat('es-ES', {
+                        timeZone: selectedTimeZone,
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short'
+                    }).format(now);
+                    currentDateEl.textContent = dateStr.replace(/\./g, '');
+                } catch (e) {
+                    currentDateEl.textContent = '';
+                }
+
+                const openMarkets = evaluatedMarkets.filter(m => m.status === 'OPEN');
+                const openIds = new Set(openMarkets.map(m => m.market.id));
+                const isWeekend = p.weekday === 0 || p.weekday === 6;
+
+                if (openMarkets.length > 0) {
+                    globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 shrink-0';
+                    globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-ring';
+                    globalStatusText.textContent = openMarkets.length === 1 ? '1 Bolsa abierta' : `${openMarkets.length} Bolsas abiertas`;
+                } else if (isWeekend) {
+                    globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shrink-0';
+                    globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                    globalStatusText.textContent = 'Fin de semana';
+                } else {
+                    globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/25 shrink-0';
+                    globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
+                    globalStatusText.textContent = 'Sesión extendida';
+                }
+
+                // Detectar solapamientos de alta liquidez
+                let overlapText = '';
+                if (openIds.has('nyse') && (openIds.has('lse') || openIds.has('eu'))) {
+                    overlapText = 'Pico liquidez UE–EE.UU.';
+                } else if (openIds.has('lse') && openIds.has('eu')) {
+                    overlapText = 'Sesión Europea';
+                } else if (openIds.has('tse') && openIds.has('hkex')) {
+                    overlapText = 'Sesión Asiática';
+                }
+
+                if (overlapText) {
+                    overlapPill.textContent = overlapText;
+                    overlapPill.classList.remove('hidden');
+                } else {
+                    overlapPill.classList.add('hidden');
+                }
+
+                const soonest = [...evaluatedMarkets].sort((a, b) => a.secondsToNext - b.secondsToNext)[0];
+                if (soonest) {
+                    nextActionLabel.textContent = `${soonest.market.short} ${soonest.nextAction.toLowerCase()}`;
+                    nextActionTime.textContent = formatCountdown(soonest.secondsToNext);
+                }
+            }
+
+            // Caché de tarjetas para actualización in-place
+            const marketCardRefs = {};
+
+            function initMarketCards() {
+                let html = '';
+                for (const market of MARKETS) {
+                    html += `
+                        <article data-market-id="${market.id}" class="market-card cursor-pointer select-none bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm active:scale-[0.985] transition-all flex flex-col justify-between gap-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <div class="flex items-center gap-1 min-w-0">
+                                    <span class="text-xs sm:text-sm leading-none shrink-0">${market.flag}</span>
+                                    <h3 class="text-[11px] sm:text-xs font-bold truncate text-slate-900 dark:text-white leading-tight">${market.name}</h3>
+                                </div>
+                                <span data-ref="badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none">
+                                    <span data-ref="dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                                    <span data-ref="statusText">--</span>
+                                </span>
+                            </div>
+
+                            <div class="market-timebox flex items-center justify-between bg-slate-50 dark:bg-slate-900/90 rounded-lg px-2 py-1 border border-slate-100 dark:border-slate-800/90">
+                                <div class="leading-none">
+                                    <div class="text-[8px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Local</div>
+                                    <div class="font-mono tnum text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
+                                        <span data-ref="localShort" class="sm:hidden">--:--</span>
+                                        <span data-ref="localFull" class="hidden sm:inline">--:--:--</span>
+                                    </div>
+                                </div>
+                                <div class="text-right leading-none">
+                                    <div data-ref="nextAction" class="text-[8px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">--</div>
+                                    <div data-ref="countdown" class="font-mono tnum text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-200">--:--</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div data-ref="bar" class="h-full rounded-full transition-all duration-700 bg-slate-300 dark:bg-slate-700" style="width: 0%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400 font-mono tnum leading-none">
+                                    <span data-ref="hours">--:--–--:--</span>
+                                    <span class="text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium">${market.index}</span>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }
+                marketsGridEl.innerHTML = html;
+
+                for (const market of MARKETS) {
+                    const card = marketsGridEl.querySelector(`[data-market-id="${market.id}"]`);
+                    if (!card) continue;
+                    marketCardRefs[market.id] = {
+                        card,
+                        badge: card.querySelector('[data-ref="badge"]'),
+                        dot: card.querySelector('[data-ref="dot"]'),
+                        statusText: card.querySelector('[data-ref="statusText"]'),
+                        localShort: card.querySelector('[data-ref="localShort"]'),
+                        localFull: card.querySelector('[data-ref="localFull"]'),
+                        nextAction: card.querySelector('[data-ref="nextAction"]'),
+                        countdown: card.querySelector('[data-ref="countdown"]'),
+                        bar: card.querySelector('[data-ref="bar"]'),
+                        hours: card.querySelector('[data-ref="hours"]')
+                    };
+                }
+            }
+
+            function renderMarketCards(evaluatedMarkets) {
+                for (const item of evaluatedMarkets) {
+                    const { market, localTimeStr, shortLocalTimeStr, status, label, nextAction, secondsToNext, progress, convertedOpen, convertedClose } = item;
+                    const ref = marketCardRefs[market.id];
+                    if (!ref) continue;
+                    const isHighlighted = highlightedMarketId === market.id;
+
+                    let badgeTone = 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+                    let dotTone = 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+                    let cardBorder = 'border-slate-200/90 dark:border-slate-800';
+                    let barColor = 'bg-slate-300 dark:bg-slate-700';
+
+                    if (status === 'OPEN') {
+                        badgeTone = 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+                        dotTone = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-ring shrink-0';
+                        cardBorder = 'border-emerald-500/45 dark:border-emerald-500/40';
+                        barColor = 'bg-emerald-500';
+                    } else if (status === 'LUNCH') {
+                        badgeTone = 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
+                        dotTone = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
+                        barColor = 'bg-amber-500';
+                    } else if (status === 'PRE' || status === 'POST') {
+                        badgeTone = 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30';
+                        dotTone = 'w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0';
+                        barColor = 'bg-blue-500';
+                    }
+
+                    if (isHighlighted) {
+                        cardBorder = 'border-blue-500 ring-2 ring-blue-500/25';
+                    }
+
+                    const nextCardClass = `market-card cursor-pointer select-none bg-white dark:bg-surface-dark border ${cardBorder} rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm active:scale-[0.985] transition-all flex flex-col justify-between gap-1`;
+                    if (ref.card.className !== nextCardClass) ref.card.className = nextCardClass;
+
+                    const nextBadgeClass = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none ${badgeTone}`;
+                    if (ref.badge.className !== nextBadgeClass) ref.badge.className = nextBadgeClass;
+                    if (ref.dot.className !== dotTone) ref.dot.className = dotTone;
+                    if (ref.statusText.textContent !== label) ref.statusText.textContent = label;
+
+                    if (ref.localShort.textContent !== shortLocalTimeStr) ref.localShort.textContent = shortLocalTimeStr;
+                    if (ref.localFull.textContent !== localTimeStr) ref.localFull.textContent = localTimeStr;
+                    if (ref.nextAction.textContent !== nextAction) ref.nextAction.textContent = nextAction;
+
+                    const cdStr = formatCountdown(secondsToNext);
+                    if (ref.countdown.textContent !== cdStr) ref.countdown.textContent = cdStr;
+                    const nextCdClass = `font-mono tnum text-[10px] sm:text-xs font-bold ${status === 'OPEN' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}`;
+                    if (ref.countdown.className !== nextCdClass) ref.countdown.className = nextCdClass;
+
+                    const nextBarClass = `h-full rounded-full transition-all duration-700 ${barColor}`;
+                    if (ref.bar.className !== nextBarClass) ref.bar.className = nextBarClass;
+                    const widthStr = `${progress.toFixed(1)}%`;
+                    if (ref.bar.style.width !== widthStr) ref.bar.style.width = widthStr;
+
+                    const hoursStr = `${convertedOpen}–${convertedClose}`;
+                    if (ref.hours.textContent !== hoursStr) ref.hours.textContent = hoursStr;
+                }
+            }
+
+            function renderTimeline(now, evaluatedMarkets) {
+                const nowParts = getZonedParts(now, selectedTimeZone);
+                const nowPct = ((nowParts.totalMinutes + nowParts.second / 60) / 1440) * 100;
+                timelineNowLineEl.style.left = `${Math.min(100, Math.max(0, nowPct)).toFixed(2)}%`;
+
+                let html = '';
+                for (const item of evaluatedMarkets) {
+                    const { market, status, offsetDiff } = item;
+                    const isActive = status === 'OPEN';
+                    const isHighlighted = highlightedMarketId === market.id;
+
+                    const regularSegments = [];
+                    if (market.lunchStart !== undefined) {
+                        regularSegments.push(...normalizeSegments(market.open + offsetDiff, market.lunchStart + offsetDiff));
+                        regularSegments.push(...normalizeSegments(market.lunchEnd + offsetDiff, market.close + offsetDiff));
+                    } else {
+                        regularSegments.push(...normalizeSegments(market.open + offsetDiff, market.close + offsetDiff));
+                    }
+
+                    const extSegments = [];
+                    if (market.preOpen !== undefined) {
+                        extSegments.push(...normalizeSegments(market.preOpen + offsetDiff, market.open + offsetDiff));
+                    }
+                    if (market.postClose !== undefined) {
+                        extSegments.push(...normalizeSegments(market.close + offsetDiff, market.postClose + offsetDiff));
+                    }
+
+                    let barsHtml = '';
+                    for (const [s, e] of extSegments) {
+                        const left = (s / 1440) * 100;
+                        const width = ((e - s) / 1440) * 100;
+                        barsHtml += `<div class="absolute top-0 bottom-0 bg-blue-500/35 dark:bg-blue-400/35 rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                    }
+
+                    const regColor = isActive
+                        ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.45)]'
+                        : 'bg-emerald-500/40 dark:bg-emerald-500/35';
+
+                    for (const [s, e] of regularSegments) {
+                        const left = (s / 1440) * 100;
+                        const width = ((e - s) / 1440) * 100;
+                        barsHtml += `<div class="absolute top-0 bottom-0 ${regColor} rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                    }
+
+                    html += `
+                        <div data-market-id="${market.id}" class="timeline-row cursor-pointer grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center h-[15px] sm:h-[17px] rounded-md transition ${isHighlighted ? 'bg-blue-500/10 ring-1 ring-blue-500/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                            <div class="flex items-center gap-1 pr-1 pl-0.5 truncate">
+                                <span class="text-[10px] leading-none shrink-0">${market.flag}</span>
+                                <span class="text-[9px] sm:hidden font-mono font-bold ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${market.short}</span>
+                                <span class="hidden sm:inline text-[10px] truncate ${isActive ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400'}">${market.name}</span>
+                            </div>
+                            <div class="timeline-track relative h-[10px] sm:h-[12px] bg-slate-100 dark:bg-slate-800/80 rounded-[3px] overflow-hidden">
+                                ${barsHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                timelineRowsEl.innerHTML = html;
+            }
+
+            let lastMilestonesLayoutKey = '';
+
+            function renderUpcomingMilestones(evaluatedMarkets) {
+                const visibleContainer = window.innerWidth >= 1024 ? upcomingMilestonesEl : mobileMilestonesEl;
+                const availH = visibleContainer ? visibleContainer.clientHeight : 160;
+                const maxItems = Math.max(3, Math.min(6, Math.floor((availH > 40 ? availH : 160) / 36)));
+
+                const sorted = [...evaluatedMarkets]
+                    .sort((a, b) => a.secondsToNext - b.secondsToNext)
+                    .slice(0, maxItems);
+
+                const layoutKey = `${maxItems}|` + sorted.map(it => `${it.market.id}:${it.nextAction}:${it.convertedOpen}`).join('|');
+                if (layoutKey === lastMilestonesLayoutKey) {
+                    for (const container of [upcomingMilestonesEl, mobileMilestonesEl]) {
+                        for (const item of sorted) {
+                            const cdEl = container.querySelector(`[data-ms-cd="${item.market.id}"]`);
+                            const cdStr = formatCountdown(item.secondsToNext);
+                            if (cdEl && cdEl.textContent !== cdStr) cdEl.textContent = cdStr;
+                        }
+                    }
+                    return;
+                }
+                lastMilestonesLayoutKey = layoutKey;
+
+                let html = '';
+                for (const item of sorted) {
+                    const isClosing = item.status === 'OPEN';
+                    const badgeColor = isClosing
+                        ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20'
+                        : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+
+                    html += `
+                        <div data-market-id="${item.market.id}" class="milestone-row cursor-pointer flex-1 min-h-0 flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 dark:bg-slate-900/85 border border-slate-100 dark:border-slate-800/90 hover:border-blue-500/40 transition">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm leading-none shrink-0">${item.market.flag}</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">${item.market.name}</span>
+                                        <span class="text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none shrink-0 ${badgeColor}">${item.nextAction}</span>
+                                    </div>
+                                    <div class="text-[9px] text-slate-400 font-mono tnum leading-tight">${item.convertedOpen}–${item.convertedClose}</div>
+                                </div>
+                            </div>
+                            <div data-ms-cd="${item.market.id}" class="font-mono tnum text-[11px] font-bold text-slate-800 dark:text-slate-100 pl-2 shrink-0">
+                                ${formatCountdown(item.secondsToNext)}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                upcomingMilestonesEl.innerHTML = html;
+                mobileMilestonesEl.innerHTML = html;
+            }
+
+            function renderMacroEvents(now) {
+                const offsetFromUTC = getOffsetDiffMinutes(now, 'UTC', selectedTimeZone);
+                const nowParts = getZonedParts(now, selectedTimeZone);
+                const nowMins = nowParts.totalMinutes;
+                const isWeekend = nowParts.weekday === 0 || nowParts.weekday === 6;
+
+                if (weekendAgendaPill) {
+                    weekendAgendaPill.classList.toggle('hidden', !isWeekend);
+                }
+
+                const mapped = macroEvents
+                    .filter(ev => impactFilter === 'ALL' || ev.impact === 'HIGH')
+                    .map(ev => {
+                        const localMins = ((Math.round(ev.utcMins + offsetFromUTC) % 1440) + 1440) % 1440;
+                        const diff = localMins - nowMins;
+                        const isPast = !isWeekend && diff < -5;
+                        return Object.assign({}, ev, {
+                            localMins,
+                            diff,
+                            isPast,
+                            timeStr: minsToHHMM(localMins)
+                        });
+                    })
+                    .sort((a, b) => {
+                        if (a.isPast !== b.isPast) return a.isPast ? 1 : -1;
+                        return a.localMins - b.localMins;
+                    });
+
+                const availH = eventsListEl ? eventsListEl.clientHeight : 140;
+                const rowsPerPage = Math.max(2, Math.min(7, Math.floor((availH > 36 ? availH : 140) / 30)));
+                const totalPages = Math.max(1, Math.ceil(mapped.length / rowsPerPage));
+
+                if (currentEventsPage >= totalPages) currentEventsPage = totalPages - 1;
+                if (currentEventsPage < 0) currentEventsPage = 0;
+
+                if (totalPages > 1) {
+                    eventsPagerEl.classList.remove('hidden');
+                    eventsPagerEl.classList.add('inline-flex');
+                    pagerLabelEl.textContent = `${currentEventsPage + 1}/${totalPages}`;
+                    pagerPrevBtn.disabled = currentEventsPage === 0;
+                    pagerNextBtn.disabled = currentEventsPage >= totalPages - 1;
+                } else {
+                    eventsPagerEl.classList.add('hidden');
+                    eventsPagerEl.classList.remove('inline-flex');
+                }
+
+                const slice = mapped.slice(currentEventsPage * rowsPerPage, (currentEventsPage + 1) * rowsPerPage);
+
+                if (slice.length === 0) {
+                    eventsListEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">Sin eventos para este filtro.</div>`;
+                    return;
+                }
+
+                let html = '';
+                for (const ev of slice) {
+                    const isSoon = !isWeekend && !ev.isPast && ev.diff <= 45 && ev.diff >= -5;
+                    const impactBars = ev.impact === 'HIGH'
+                        ? `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Alto"><span class="w-[2.5px] h-1.5 rounded-xs bg-rose-500"></span><span class="w-[2.5px] h-2 rounded-xs bg-rose-500"></span><span class="w-[2.5px] h-2.5 rounded-xs bg-rose-500"></span></span>`
+                        : `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Medio"><span class="w-[2.5px] h-1.5 rounded-xs bg-amber-500"></span><span class="w-[2.5px] h-2 rounded-xs bg-amber-500"></span><span class="w-[2.5px] h-2.5 rounded-xs bg-slate-200 dark:bg-slate-700"></span></span>`;
+
+                    const deleteBtn = ev.custom
+                        ? `<button type="button" data-delete-ev="${ev.id}" aria-label="Eliminar evento" class="text-slate-400 hover:text-rose-500 text-xs leading-none px-0.5">&times;</button>`
+                        : '';
+
+                    html += `
+                        <div class="flex-1 min-h-0 flex items-center justify-between gap-2 py-1 ${ev.isPast ? 'opacity-45' : ''} ${isSoon ? 'bg-blue-500/10 -mx-1.5 px-1.5 rounded-lg' : ''}">
+                            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                <span class="font-mono tnum text-[10px] sm:text-[11px] font-bold w-9 shrink-0 ${isSoon ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300'}">${ev.timeStr}</span>
+                                <span class="text-xs shrink-0 leading-none" title="${escapeHtml(ev.ccy)}">${FLAGS_BY_CCY[ev.ccy] || '🌐'}</span>
+                                <span class="text-[11px] font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(ev.title)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-mono tnum text-[10px] text-slate-500 dark:text-slate-400">
+                                    <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(ev.forecast || '—')}</strong><span class="hidden sm:inline"> / ${escapeHtml(ev.prev || '—')}</span>
+                                </span>
+                                ${impactBars}
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                eventsListEl.innerHTML = html;
+            }
+
+            // =========================================================================
+            // 7. BUCLE PRINCIPAL DE ACTUALIZACIÓN
+            // =========================================================================
+            let lastMinuteStamp = -1;
+
+            function tick(forceFull) {
+                try {
+                    const now = new Date();
+                    const evaluated = MARKETS.map(m => evaluateMarket(m, now));
+
+                    renderHeader(now, evaluated);
+                    renderMarketCards(evaluated);
+                    renderUpcomingMilestones(evaluated);
+
+                    const minuteStamp = Math.floor(now.getTime() / 60000);
+                    if (forceFull || minuteStamp !== lastMinuteStamp) {
+                        lastMinuteStamp = minuteStamp;
+                        renderTimeline(now, evaluated);
+                        renderMacroEvents(now);
+                    }
+                } catch (err) {
+                    // Evitar que un error transitorio detenga el reloj en vivo
+                }
+            }
+
+            // =========================================================================
+            // 8. INTERACCIONES DE USUARIO (ZONA, TEMA, RESALTADO, PESTAÑAS, MODAL)
+            // =========================================================================
+            tzSelectEl.addEventListener('change', function () {
+                tzPreference = tzSelectEl.value;
+                selectedTimeZone = tzPreference === 'LOCAL' ? detectedLocalTz : tzPreference;
+                saveState({ tzPreference });
+                currentEventsPage = 0;
+                lastMilestonesLayoutKey = '';
+                tick(true);
+            });
+
+            themeToggleBtn.addEventListener('click', function () {
+                const nextDark = !htmlEl.classList.contains('dark');
+                applyTheme(nextDark);
+                saveState({ theme: nextDark ? 'dark' : 'light' });
+            });
+
+            // Resaltar bolsa sincronizando tarjetas, mapa 24h e hitos
+            function toggleMarketHighlight(marketId) {
+                highlightedMarketId = highlightedMarketId === marketId ? null : marketId;
+                tick(true);
+            }
+
+            marketsGridEl.addEventListener('click', function (e) {
+                const card = e.target.closest('[data-market-id]');
+                if (card) toggleMarketHighlight(card.dataset.marketId);
+            });
+
+            timelineRowsEl.addEventListener('click', function (e) {
+                const row = e.target.closest('[data-market-id]');
+                if (row) toggleMarketHighlight(row.dataset.marketId);
+            });
+
+            [upcomingMilestonesEl, mobileMilestonesEl].forEach(function (el) {
+                el.addEventListener('click', function (e) {
+                    const row = e.target.closest('[data-market-id]');
+                    if (row) toggleMarketHighlight(row.dataset.marketId);
+                });
+            });
+
+            // Pestañas móviles Agenda / Hitos
+            document.querySelectorAll('.mobile-tab-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    activeMobileTab = btn.dataset.mobileTab;
+                    document.querySelectorAll('.mobile-tab-btn').forEach(function (b) {
+                        const isActive = b.dataset.mobileTab === activeMobileTab;
+                        b.className = isActive
+                            ? 'mobile-tab-btn px-2 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition'
+                            : 'mobile-tab-btn px-2 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition';
+                    });
+
+                    if (activeMobileTab === 'events') {
+                        eventsListEl.classList.remove('hidden');
+                        eventsListEl.classList.add('flex');
+                        eventsControlsEl.classList.remove('hidden');
+                        eventsControlsEl.classList.add('flex');
+                        mobileMilestonesEl.classList.add('hidden');
+                        mobileMilestonesEl.classList.remove('flex');
+                    } else {
+                        eventsListEl.classList.add('hidden');
+                        eventsListEl.classList.remove('flex');
+                        eventsControlsEl.classList.add('hidden');
+                        eventsControlsEl.classList.remove('flex');
+                        mobileMilestonesEl.classList.remove('hidden');
+                        mobileMilestonesEl.classList.add('flex');
+                        lastMilestonesLayoutKey = '';
+                    }
+                    tick(true);
+                });
+            });
+
+            // Filtro de impacto de Agenda Macro
+            document.querySelectorAll('.impact-filter-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    impactFilter = btn.dataset.impact;
+                    currentEventsPage = 0;
+                    document.querySelectorAll('.impact-filter-btn').forEach(function (b) {
+                        const isActive = b.dataset.impact === impactFilter;
+                        b.className = isActive
+                            ? 'impact-filter-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition'
+                            : 'impact-filter-btn px-1.5 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition';
+                    });
+                    renderMacroEvents(new Date());
+                });
+            });
+
+            // Paginación de Agenda
+            pagerPrevBtn.addEventListener('click', function () {
+                if (currentEventsPage > 0) {
+                    currentEventsPage--;
+                    renderMacroEvents(new Date());
+                }
+            });
+            pagerNextBtn.addEventListener('click', function () {
+                currentEventsPage++;
+                renderMacroEvents(new Date());
+            });
+
+            // Modal de nuevo evento personalizado
+            const eventModal = document.getElementById('event-modal');
+            const openEventModalBtn = document.getElementById('open-event-modal');
+            const closeEventModalBtn = document.getElementById('close-event-modal');
+            const addEventForm = document.getElementById('add-event-form');
+
+            openEventModalBtn.addEventListener('click', function () {
+                eventModal.classList.remove('hidden');
+                const titleInput = document.getElementById('new-ev-title');
+                if (titleInput) titleInput.focus();
+            });
+            closeEventModalBtn.addEventListener('click', function () {
+                eventModal.classList.add('hidden');
+            });
+            eventModal.addEventListener('click', function (e) {
+                if (e.target === eventModal) eventModal.classList.add('hidden');
+            });
+
+            addEventForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const timeVal = document.getElementById('new-ev-time').value;
+                const ccy = document.getElementById('new-ev-ccy').value;
+                const title = document.getElementById('new-ev-title').value.trim();
+                const forecast = document.getElementById('new-ev-forecast').value.trim() || '—';
+                const prev = document.getElementById('new-ev-prev').value.trim() || '—';
+                const impact = document.getElementById('new-ev-impact').value;
+
+                if (!timeVal || !title) return;
+                const parts = timeVal.split(':');
+                const localMins = (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0);
+                const now = new Date();
+                const offsetFromUTC = getOffsetDiffMinutes(now, 'UTC', selectedTimeZone);
+                const utcMins = ((Math.round(localMins - offsetFromUTC) % 1440) + 1440) % 1440;
+
+                const newEvent = {
+                    id: Date.now(),
+                    utcMins,
+                    ccy,
+                    title,
+                    forecast,
+                    prev,
+                    impact,
+                    custom: true
+                };
+
+                macroEvents.push(newEvent);
+                saveState({ customEvents: macroEvents.filter(ev => ev.custom) });
+                addEventForm.reset();
+                document.getElementById('new-ev-time').value = '14:30';
+                eventModal.classList.add('hidden');
+                currentEventsPage = 0;
+                renderMacroEvents(now);
+            });
+
+            // Eliminar eventos personalizados
+            eventsListEl.addEventListener('click', function (e) {
+                const delBtn = e.target.closest('[data-delete-ev]');
+                if (!delBtn) return;
+                e.stopPropagation();
+                const id = Number(delBtn.dataset.deleteEv);
+                macroEvents = macroEvents.filter(ev => ev.id !== id);
+                saveState({ customEvents: macroEvents.filter(ev => ev.custom) });
+                renderMacroEvents(new Date());
+            });
+
+            // =========================================================================
+            // 9. ASISTENTE DE INSTALACIÓN MÓVIL (ANDROID CHROME / SAFARI iOS / LOCAL)
+            // =========================================================================
+            (function setupInstallAssistant() {
+                const installBtn = document.getElementById('install-btn');
+                const installBtnDot = document.getElementById('install-btn-dot');
+                const installModal = document.getElementById('install-modal');
+                const closeInstallBtn = document.getElementById('close-install-modal');
+                const installBody = document.getElementById('install-modal-body');
+                const installEnvBadge = document.getElementById('install-env-badge');
+                const nativeTrigger = document.getElementById('native-install-trigger');
+
+                const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+                const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                let deferredPrompt = null;
+
+                if (isStandalone && installBtn) {
+                    installBtn.classList.add('hidden');
+                    return;
+                }
+
+                if (isLocalFile && installBtnDot) {
+                    installBtnDot.classList.remove('hidden', 'bg-emerald-500');
+                    installBtnDot.classList.add('bg-amber-500');
+                }
+
+                window.addEventListener('beforeinstallprompt', function (e) {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    if (installBtnDot) {
+                        installBtnDot.classList.remove('hidden', 'bg-amber-500');
+                        installBtnDot.classList.add('bg-emerald-500');
+                    }
+                });
+
+                window.addEventListener('appinstalled', function () {
+                    deferredPrompt = null;
+                    if (installBtn) installBtn.classList.add('hidden');
+                    if (installModal) installModal.classList.add('hidden');
+                });
+
+                function openInstallModal() {
+                    nativeTrigger.classList.add('hidden');
+
+                    if (isLocalFile) {
+                        installEnvBadge.className = 'w-2 h-2 rounded-full bg-amber-500';
+                        installBody.innerHTML = `
+                            <p class="font-medium text-amber-600 dark:text-amber-400">Detectado archivo local (<code>file://</code>).</p>
+                            <p>Chrome y Safari bloquean la instalación como App desde archivos locales por seguridad.</p>
+                            <ol class="list-decimal pl-4 space-y-1">
+                                <li>Renombra este archivo a <strong>index.html</strong> dentro de una carpeta.</li>
+                                <li>Súbelo gratis en 30s a <strong>Netlify Drop</strong> o <strong>GitHub Pages</strong> (<code>https://</code>).</li>
+                                <li>Abre tu enlace en el móvil y pulsa <strong>Añadir a pantalla de inicio</strong>.</li>
+                            </ol>
+                        `;
+                    } else if (deferredPrompt) {
+                        installEnvBadge.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                        installBody.innerHTML = `
+                            <p class="font-medium text-emerald-600 dark:text-emerald-400">Listo para instalar en tu pantalla de inicio.</p>
+                            <p>Se abrirá a pantalla completa, con su icono propio y sin barra de direcciones.</p>
+                        `;
+                        nativeTrigger.classList.remove('hidden');
+                    } else if (isIOS) {
+                        installEnvBadge.className = 'w-2 h-2 rounded-full bg-blue-500';
+                        installBody.innerHTML = `
+                            <p class="font-medium text-slate-800 dark:text-slate-100">En iPhone / iPad (Safari):</p>
+                            <ol class="list-decimal pl-4 space-y-1">
+                                <li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+                                <li>Baja y toca <strong>Añadir a pantalla de inicio</strong>.</li>
+                                <li>Pulsa <strong>Añadir</strong> arriba a la derecha.</li>
+                            </ol>
+                        `;
+                    } else {
+                        installEnvBadge.className = 'w-2 h-2 rounded-full bg-blue-500';
+                        installBody.innerHTML = `
+                            <p class="font-medium text-slate-800 dark:text-slate-100">En Android (Chrome) u otros navegadores:</p>
+                            <ol class="list-decimal pl-4 space-y-1">
+                                <li>Toca el menú de los <strong>3 puntos (⋮)</strong> arriba a la derecha.</li>
+                                <li>Pulsa <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</li>
+                                <li>Confirma en <strong>Instalar / Añadir</strong>.</li>
+                            </ol>
+                        `;
+                    }
+
+                    installModal.classList.remove('hidden');
+                }
+
+                if (installBtn) installBtn.addEventListener('click', openInstallModal);
+                if (closeInstallBtn) closeInstallBtn.addEventListener('click', function () { installModal.classList.add('hidden'); });
+                if (installModal) {
+                    installModal.addEventListener('click', function (e) {
+                        if (e.target === installModal) installModal.classList.add('hidden');
+                    });
+                }
+                if (nativeTrigger) {
+                    nativeTrigger.addEventListener('click', async function () {
+                        if (!deferredPrompt) return;
+                        try {
+                            deferredPrompt.prompt();
+                            await deferredPrompt.userChoice;
+                            deferredPrompt = null;
+                            installModal.classList.add('hidden');
+                        } catch (err) {
+                            installModal.classList.add('hidden');
+                        }
+                    });
+                }
+            })();
+
+            // =========================================================================
+            // 10. ARRANQUE ROBUSTO, REANUDACIÓN EN MÓVIL Y OBSERVADOR DE TAMAÑO
+            // =========================================================================
+            let loopId = null;
+            let resizeTimer = null;
+
+            function startEngine() {
+                if (loopId !== null) return;
+                initMarketCards();
+                tick(true);
+                loopId = setInterval(function () { tick(false); }, 1000);
+            }
+
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) tick(true);
+            });
+            window.addEventListener('pageshow', function () {
+                tick(true);
+            });
+
+            if (typeof ResizeObserver !== 'undefined' && eventsListEl) {
+                const ro = new ResizeObserver(function () {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function () {
+                        lastMilestonesLayoutKey = '';
+                        tick(true);
+                    }, 80);
+                });
+                ro.observe(eventsListEl);
+            } else {
+                window.addEventListener('resize', function () {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function () {
+                        lastMilestonesLayoutKey = '';
+                        tick(true);
+                    }, 120);
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startEngine, { once: true });
+            } else {
+                startEngine();
+            }
+            window.addEventListener('load', function () { tick(true); }, { once: true });
+        })();
+    </script>
+</body>
+</html>
