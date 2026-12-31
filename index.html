@@ -49,7 +49,7 @@
                             colors: {
                                 surface: {
                                     light: '#ffffff',
-                                    dark: '#0b1120'
+                                    dark: '#0b1222'
                                 }
                             }
                         }
@@ -91,6 +91,14 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Brillo interior sutil en tarjetas en modo oscuro */
+        .card-elevated {
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+        html.dark .card-elevated {
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+        }
+
         /* Áreas seguras para pantallas con notch o barra inferior en iOS/Android */
         .safe-pad {
             padding-top: max(0.5rem, env(safe-area-inset-top));
@@ -107,6 +115,33 @@
         }
         .pulse-ring {
             animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        /* Trama diagonal sutil para indicar bolsa cerrada por festivo en el Mapa 24h */
+        .holiday-stripe {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(139, 92, 246, 0.28),
+                rgba(139, 92, 246, 0.28) 4px,
+                rgba(139, 92, 246, 0.06) 4px,
+                rgba(139, 92, 246, 0.06) 8px
+            );
+        }
+
+        /* Guías horarias verticales sutiles cada 6h en las pistas del Mapa 24h */
+        .timeline-grid-guides {
+            background-image: linear-gradient(
+                to right,
+                transparent calc(25% - 0.5px),
+                rgba(148, 163, 184, 0.16) 25%,
+                transparent calc(25% + 0.5px),
+                transparent calc(50% - 0.5px),
+                rgba(148, 163, 184, 0.22) 50%,
+                transparent calc(50% + 0.5px),
+                transparent calc(75% - 0.5px),
+                rgba(148, 163, 184, 0.16) 75%,
+                transparent calc(75% + 0.5px)
+            );
         }
 
         /* Densidad ultracompacta automática en móviles pequeños o Web Widgets (~510px–700px de alto) */
@@ -164,14 +199,19 @@
     <div id="app-shell" class="max-w-5xl w-full h-full mx-auto safe-pad sm:p-3 flex flex-col gap-1.5 sm:gap-2 overflow-hidden">
 
         <!-- 1. CABECERA: RELOJ MAESTRO, ESTADO GLOBAL Y PRÓXIMO HITO -->
-        <header id="app-header" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 shadow-sm">
+        <header id="app-header" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2 card-elevated">
             <!-- Fila Superior -->
             <div class="flex items-center justify-between gap-2">
-                <!-- Reloj Maestro + Fecha -->
-                <div class="flex items-baseline gap-2 min-w-0">
+                <!-- Reloj Maestro + Fecha clicable (abre Calendario Festivo) -->
+                <div class="flex items-center gap-2 min-w-0">
                     <span id="master-clock" class="font-mono tnum text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">--:--:--</span>
-                    <span id="tz-abbr-label" class="text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">LOC</span>
-                    <span id="current-date-display" class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate capitalize">Cargando...</span>
+                    <span id="tz-abbr-label" class="text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60 shrink-0 leading-none">LOC</span>
+                    <button id="open-holidays-modal" type="button" title="Ver festivos bursátiles y horarios especiales" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 truncate capitalize transition cursor-pointer">
+                        <svg class="w-3 h-3 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="current-date-display" class="truncate">Cargando...</span>
+                    </button>
                 </div>
 
                 <!-- Controles: Zona Horaria, Instalar App y Tema -->
@@ -185,7 +225,7 @@
                         <option value="Asia/Tokyo">Tokio</option>
                     </select>
 
-                    <!-- Botón discreto de instalación / estado de App (se oculta al abrir como App) -->
+                    <!-- Botón discreto de instalación / estado de App (se oculta al abrir como App o ?widget=1) -->
                     <button id="install-btn" type="button" title="Añadir al móvil como App" aria-label="Añadir al móvil como App" class="relative p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800 active:scale-95 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
@@ -205,7 +245,7 @@
                 </div>
             </div>
 
-            <!-- Fila Inferior: Estado Global + Solapamiento + Próximo Hito -->
+            <!-- Fila Inferior: Estado Global + Solapamiento + Aviso Festivos + Próximo Hito -->
             <div id="app-header-sub" class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <span id="global-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shrink-0">
@@ -213,13 +253,14 @@
                         <span id="global-status-text">Sincronizando</span>
                     </span>
                     <span id="overlap-pill" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 truncate"></span>
+                    <button id="holiday-pill" type="button" title="Ver detalle de festivos y medias jornadas" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/25 hover:bg-violet-500/20 truncate transition cursor-pointer"></button>
                 </div>
 
                 <!-- Próximo hito inminente -->
                 <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] shrink-0">
                     <span class="text-slate-400 dark:text-slate-500 hidden sm:inline">Siguiente:</span>
-                    <span id="next-action-label" class="font-medium text-slate-600 dark:text-slate-300 truncate max-w-[115px] sm:max-w-none">--</span>
-                    <span id="next-action-time" class="font-mono tnum font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">--:--</span>
+                    <span id="next-action-label" class="font-medium text-slate-600 dark:text-slate-300 truncate max-w-[110px] sm:max-w-none">--</span>
+                    <span id="next-action-time" class="font-mono tnum font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60 px-1.5 py-0.5 rounded-md">--:--</span>
                 </div>
             </div>
         </header>
@@ -230,15 +271,17 @@
         </section>
 
         <!-- 3. MAPA HORARIO 24H SIN SCROLL HORIZONTAL -->
-        <section id="timeline-section" aria-label="Línea de tiempo 24 horas" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-sm">
+        <section id="timeline-section" aria-label="Línea de tiempo 24 horas" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 card-elevated">
             <div class="flex items-center justify-between gap-2 mb-1">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <h2 class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Mapa 24h</h2>
                     <span id="timeline-tz-tag" class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">LOC</span>
                 </div>
-                <div class="flex items-center gap-2.5 text-[9px] text-slate-500 dark:text-slate-400 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-2.5 text-[9px] text-slate-500 dark:text-slate-400 shrink-0">
                     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span>Sesión</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-blue-500/45"></span>Pre/Post</span>
+                    <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-amber-500/80"></span>½ Jor.</span>
+                    <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-violet-500/60"></span>Festivo</span>
                     <span class="inline-flex items-center gap-1"><span class="w-1.5 h-2.5 rounded-[1px] bg-rose-500"></span>Ahora</span>
                 </div>
             </div>
@@ -276,7 +319,7 @@
         <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2 overflow-hidden">
 
             <!-- Panel Principal: Agenda Macro (y pestaña móvil de Hitos) -->
-            <div class="lg:col-span-8 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-col overflow-hidden">
+            <div class="lg:col-span-8 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-2.5 sm:p-3 card-elevated flex flex-col overflow-hidden">
                 <!-- Barra de cabecera del panel -->
                 <div class="shrink-0 flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
                     <!-- Selector móvil / Título escritorio -->
@@ -298,9 +341,9 @@
                     <div id="events-controls" class="flex items-center gap-1 shrink-0">
                         <!-- Paginación inteligente (solo visible si hay más de 1 página) -->
                         <div id="events-pager" class="hidden items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-1 py-0.5 text-[10px] font-mono tnum">
-                            <button type="button" id="pager-prev" aria-label="Página anterior" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">&lsaquo;</button>
+                            <button type="button" id="pager-prev" aria-label="Página anterior" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 cursor-pointer">&lsaquo;</button>
                             <span id="pager-label" class="px-1 text-slate-600 dark:text-slate-300">1/1</span>
-                            <button type="button" id="pager-next" aria-label="Página siguiente" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">&rsaquo;</button>
+                            <button type="button" id="pager-next" aria-label="Página siguiente" class="px-1 text-slate-500 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 cursor-pointer">&rsaquo;</button>
                         </div>
 
                         <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800 text-[10px] font-semibold">
@@ -308,25 +351,25 @@
                             <button type="button" data-impact="HIGH" class="impact-filter-btn px-1.5 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition">Alto</button>
                         </div>
 
-                        <button type="button" id="open-event-modal" title="Añadir evento personalizado" aria-label="Añadir evento personalizado" class="w-6 h-6 inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm leading-none active:scale-95 transition">
+                        <button type="button" id="open-event-modal" title="Añadir evento personalizado" aria-label="Añadir evento personalizado" class="w-6 h-6 inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm leading-none active:scale-95 transition cursor-pointer">
                             +
                         </button>
                     </div>
                 </div>
 
-                <!-- Lista paginada de Eventos Macro (se ajusta exactamente al alto disponible) -->
-                <div id="events-list" class="flex-1 min-h-0 flex flex-col justify-between divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden">
+                <!-- Lista paginada de Eventos Macro (se ajusta exactamente al alto disponible sin estirar páginas parciales) -->
+                <div id="events-list" class="flex-1 min-h-0 flex flex-col justify-start divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden">
                     <!-- Generado dinámicamente -->
                 </div>
 
                 <!-- Vista móvil de Próximos Hitos (alternable con pestaña) -->
-                <div id="mobile-milestones-list" class="hidden flex-1 min-h-0 flex-col gap-1.5 overflow-hidden">
+                <div id="mobile-milestones-list" class="hidden flex-1 min-h-0 flex-col justify-start gap-1.5 overflow-hidden">
                     <!-- Generado dinámicamente -->
                 </div>
             </div>
 
             <!-- Panel Lateral Escritorio: Próximos Hitos -->
-            <aside class="hidden lg:flex lg:col-span-4 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3 shadow-sm flex-col overflow-hidden">
+            <aside class="hidden lg:flex lg:col-span-4 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-3 card-elevated flex-col overflow-hidden">
                 <div class="shrink-0 flex items-center justify-between mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
                     <div class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -336,7 +379,7 @@
                     </div>
                     <span class="text-[9px] font-mono uppercase text-slate-400">En vivo</span>
                 </div>
-                <div id="upcoming-milestones" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+                <div id="upcoming-milestones" class="flex-1 min-h-0 flex flex-col justify-start gap-1.5 overflow-hidden">
                     <!-- Generado dinámicamente -->
                 </div>
             </aside>
@@ -344,11 +387,11 @@
     </div>
 
     <!-- MODAL FLOTANTE: AÑADIR EVENTO PERSONALIZADO -->
-    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <form id="add-event-form" class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3">
+    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <form id="add-event-form" class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Nuevo Evento</h3>
-                <button type="button" id="close-event-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1">&times;</button>
+                <button type="button" id="close-event-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -385,36 +428,119 @@
                 </div>
             </div>
 
+            <div>
+                <label for="new-ev-url" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Enlace noticia / resultados (opcional)</label>
+                <input id="new-ev-url" type="url" maxlength="250" placeholder="https://..." class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            </div>
+
             <div class="flex items-center gap-2 pt-1">
                 <select id="new-ev-impact" class="flex-1 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
                     <option value="HIGH">Impacto Alto</option>
                     <option value="MEDIUM">Impacto Medio</option>
                 </select>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl active:scale-95 transition">Guardar</button>
+                <button type="submit" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl active:scale-95 transition cursor-pointer">Guardar</button>
             </div>
         </form>
     </div>
 
     <!-- MODAL FLOTANTE: INSTALAR COMO APP EN EL MÓVIL -->
-    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3">
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span id="install-env-badge" class="w-2 h-2 rounded-full bg-blue-500"></span>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Tener como App en el Móvil</h3>
                 </div>
-                <button type="button" id="close-install-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1">&times;</button>
+                <button type="button" id="close-install-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
             </div>
             <div id="install-modal-body" class="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
                 <!-- Rellenado dinámicamente según dispositivo y protocolo -->
             </div>
-            <button type="button" id="native-install-trigger" class="hidden w-full py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl active:scale-[0.98] transition">
+            <button type="button" id="native-install-trigger" class="hidden w-full py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl active:scale-[0.98] transition cursor-pointer">
                 Instalar App ahora (1 toque)
             </button>
         </div>
     </div>
 
-    <!-- MOTOR PRINCIPAL DE HORARIOS, SESIONES, MAPA 24H E INTERACCIÓN -->
+    <!-- MODAL FLOTANTE: DETALLE DE EVENTO, RESULTADO FINAL Y NOTICIA EXTENDIDA -->
+    <div id="event-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="ev-detail-flag" class="text-lg leading-none shrink-0">🌐</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="ev-detail-ccy" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">USD</span>
+                            <span id="ev-detail-impact" class="text-[10px] font-semibold px-1.5 py-0.5 rounded border">Impacto</span>
+                            <span id="ev-detail-status" class="text-[10px] font-medium text-slate-400"></span>
+                        </div>
+                        <h3 id="ev-detail-title" class="text-sm font-bold text-slate-900 dark:text-white leading-snug mt-1">Evento</h3>
+                    </div>
+                </div>
+                <button type="button" id="close-event-detail" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Datos clave -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800 rounded-xl p-2 text-center">
+                <div>
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Hora</div>
+                    <div id="ev-detail-time" class="font-mono tnum text-xs font-bold text-slate-900 dark:text-white mt-0.5">--:--</div>
+                </div>
+                <div class="border-x border-slate-200/80 dark:border-slate-800">
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Previsión</div>
+                    <div id="ev-detail-forecast" class="font-mono tnum text-xs font-bold text-blue-600 dark:text-blue-400 mt-0.5">—</div>
+                </div>
+                <div>
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Anterior</div>
+                    <div id="ev-detail-prev" class="font-mono tnum text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">—</div>
+                </div>
+            </div>
+
+            <!-- Contexto del indicador -->
+            <p id="ev-detail-summary" class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300"></p>
+
+            <!-- Accesos directos a resultados oficiales y cobertura extendida -->
+            <div class="space-y-1.5 pt-0.5">
+                <a id="ev-detail-result-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold active:scale-[0.98] transition">
+                    <span id="ev-detail-result-label">Ver resultado final y dato en vivo</span>
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+                <a id="ev-detail-news-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold active:scale-[0.98] transition">
+                    <span>Leer noticia extendida y reacción</span>
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+                <a id="ev-detail-calendar-link" href="https://es.investing.com/economic-calendar/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-1 py-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                    <span>Abrir calendario económico en tiempo real (Investing.com)</span>
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FLOTANTE: ESTADO FESTIVO Y PRÓXIMOS CIERRES BURSÁTILES -->
+    <div id="holidays-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md max-h-[85dvh] bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl flex flex-col gap-3 my-auto">
+            <div class="shrink-0 flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Festivos y Horarios Especiales</h3>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Calendarios oficiales NYSE, LSE, BME/TARGET, JPX, HKEX y ASX</p>
+                </div>
+                <button type="button" id="close-holidays-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Pestañas dentro del modal: Hoy vs Próximos cierres cronológicos -->
+            <div class="shrink-0 inline-flex self-start rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800 text-[10px] font-semibold">
+                <button type="button" data-hol-tab="today" class="hol-tab-btn px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">Estado hoy (6 plazas)</button>
+                <button type="button" data-hol-tab="upcoming" class="hol-tab-btn px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition cursor-pointer">Próximos cierres</button>
+            </div>
+
+            <div id="holidays-modal-list" class="flex-1 min-h-0 space-y-1.5 overflow-y-auto pr-0.5">
+                <!-- Generado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MOTOR PRINCIPAL DE HORARIOS, FESTIVOS REALES, MAPA 24H E INTERACCIÓN -->
     <script>
         (function () {
             'use strict';
@@ -489,7 +615,7 @@
                     const manifest = {
                         name: 'Bolsas Mundiales',
                         short_name: 'Bolsas',
-                        description: 'Sesiones de bolsa mundiales, relojes y agenda macro en tiempo real.',
+                        description: 'Sesiones de bolsa mundiales, festivos reales y agenda macro en tiempo real.',
                         start_url: startUrl,
                         display: 'standalone',
                         orientation: 'portrait',
@@ -518,6 +644,13 @@
             // 1. PERSISTENCIA SEGURA (Protegida frente a iframes o navegación privada)
             // =========================================================================
             const STORAGE_KEY = 'bolsas_widget_v4';
+            const IS_WIDGET_PARAM = (function () {
+                try {
+                    return new URLSearchParams(window.location.search).get('widget') === '1';
+                } catch (e) {
+                    return false;
+                }
+            })();
 
             function loadState() {
                 try {
@@ -587,7 +720,7 @@
                     open: 540,       // 09:00
                     lunchStart: 690, // 11:30
                     lunchEnd: 750,   // 12:30
-                    close: 930       // 15:30 (horario actual TSE)
+                    close: 930       // 15:30 (horario actual JPX/TSE)
                 },
                 {
                     id: 'hkex',
@@ -614,14 +747,102 @@
             ];
 
             const DEFAULT_EVENTS = [
-                { id: 1, utcMins: 60,  ccy: 'JPY', title: 'PMI Manufacturero Japón', impact: 'MEDIUM', forecast: '50.2', prev: '49.8' },
-                { id: 2, utcMins: 420, ccy: 'GBP', title: 'IPC Reino Unido (YoY)', impact: 'HIGH', forecast: '2.4%', prev: '2.5%' },
-                { id: 3, utcMins: 540, ccy: 'EUR', title: 'Confianza Inversor Eurozona', impact: 'MEDIUM', forecast: '14.2', prev: '13.5' },
-                { id: 4, utcMins: 600, ccy: 'EUR', title: 'Inflación Eurozona (IPC Flash)', impact: 'HIGH', forecast: '2.2%', prev: '2.3%' },
-                { id: 5, utcMins: 810, ccy: 'USD', title: 'IPC Subyacente EE.UU. (MoM)', impact: 'HIGH', forecast: '0.2%', prev: '0.3%' },
-                { id: 6, utcMins: 810, ccy: 'USD', title: 'Peticiones Semanales Desempleo', impact: 'MEDIUM', forecast: '218K', prev: '221K' },
-                { id: 7, utcMins: 900, ccy: 'USD', title: 'ISM Servicios EE.UU.', impact: 'HIGH', forecast: '52.8', prev: '52.1' },
-                { id: 8, utcMins: 1140, ccy: 'USD', title: 'Decisión de Tipos / Actas Fed', impact: 'HIGH', forecast: '4.25%', prev: '4.25%' }
+                {
+                    id: 1,
+                    utcMins: 60,
+                    ccy: 'JPY',
+                    title: 'PMI Manufacturero Japón',
+                    impact: 'MEDIUM',
+                    forecast: '50.2',
+                    prev: '49.8',
+                    summary: 'Mide la actividad industrial japonesa (por encima de 50 indica expansión). Influye en el Nikkei 225 y en las expectativas del Banco de Japón.',
+                    resultUrl: 'https://tradingeconomics.com/japan/manufacturing-pmi',
+                    newsQuery: 'PMI Manufacturero Japon Nikkei Banco de Japon resultados'
+                },
+                {
+                    id: 2,
+                    utcMins: 420,
+                    ccy: 'GBP',
+                    title: 'IPC Reino Unido (YoY)',
+                    impact: 'HIGH',
+                    forecast: '2.4%',
+                    prev: '2.5%',
+                    summary: 'Inflación interanual británica. Dato clave para las decisiones de tipos de interés del Banco de Inglaterra, la libra esterlina y el FTSE 100.',
+                    resultUrl: 'https://tradingeconomics.com/united-kingdom/inflation-cpi',
+                    newsQuery: 'IPC Reino Unido inflacion Banco de Inglaterra FTSE resultado'
+                },
+                {
+                    id: 3,
+                    utcMins: 540,
+                    ccy: 'EUR',
+                    title: 'Confianza Inversor Eurozona',
+                    impact: 'MEDIUM',
+                    forecast: '14.2',
+                    prev: '13.5',
+                    summary: 'Termómetro del sentimiento económico institucional en Europa. Anticipa giros de ciclo en bolsas europeas (DAX, EuroStoxx, IBEX).',
+                    resultUrl: 'https://tradingeconomics.com/euro-area/economic-sentiment-indicator',
+                    newsQuery: 'Confianza inversor Eurozona ZEW Sentix bolsas europeas'
+                },
+                {
+                    id: 4,
+                    utcMins: 600,
+                    ccy: 'EUR',
+                    title: 'Inflación Eurozona (IPC Flash)',
+                    impact: 'HIGH',
+                    forecast: '2.2%',
+                    prev: '2.3%',
+                    summary: 'Primera lectura mensual del IPC europeo publicada por Eurostat. Marca directamente la hoja de ruta del BCE sobre recortes o subidas de tipos.',
+                    resultUrl: 'https://tradingeconomics.com/euro-area/inflation-cpi',
+                    newsQuery: 'IPC Eurozona inflacion Eurostat BCE bolsas resultado'
+                },
+                {
+                    id: 5,
+                    utcMins: 810,
+                    ccy: 'USD',
+                    title: 'IPC Subyacente EE.UU. (MoM)',
+                    impact: 'HIGH',
+                    forecast: '0.2%',
+                    prev: '0.3%',
+                    summary: 'Inflación subyacente estadounidense excluyendo alimentos y energía. Es uno de los mayores catalizadores de volatilidad en S&P 500, Nasdaq y bonos.',
+                    resultUrl: 'https://tradingeconomics.com/united-states/core-inflation-rate-mom',
+                    newsQuery: 'IPC subyacente Estados Unidos CPI Fed Wall Street resultado'
+                },
+                {
+                    id: 6,
+                    utcMins: 810,
+                    ccy: 'USD',
+                    title: 'Peticiones Semanales Desempleo',
+                    impact: 'MEDIUM',
+                    forecast: '218K',
+                    prev: '221K',
+                    summary: 'Solicitudes iniciales de subsidio por desempleo en EE.UU. Permite tomar el pulso semanal a la fortaleza del mercado laboral norteamericano.',
+                    resultUrl: 'https://tradingeconomics.com/united-states/jobless-claims',
+                    newsQuery: 'Peticiones semanales desempleo Estados Unidos resultado'
+                },
+                {
+                    id: 7,
+                    utcMins: 900,
+                    ccy: 'USD',
+                    title: 'ISM Servicios EE.UU.',
+                    impact: 'HIGH',
+                    forecast: '52.8',
+                    prev: '52.1',
+                    summary: 'Índice de actividad del sector servicios estadounidense (más del 70% del PIB). Un dato sólido impulsa rendimientos de bonos y dólar.',
+                    resultUrl: 'https://tradingeconomics.com/united-states/non-manufacturing-pmi',
+                    newsQuery: 'ISM Servicios Estados Unidos PMI resultado mercado'
+                },
+                {
+                    id: 8,
+                    utcMins: 1140,
+                    ccy: 'USD',
+                    title: 'Decisión de Tipos / Actas Fed',
+                    impact: 'HIGH',
+                    forecast: '4.25%',
+                    prev: '4.25%',
+                    summary: 'Anuncio de política monetaria y tono del FOMC de la Reserva Federal. Define la liquidez global y el rumbo de renta variable, divisas y oro.',
+                    resultUrl: 'https://tradingeconomics.com/united-states/interest-rate',
+                    newsQuery: 'Reserva Federal Fed decision tipos interes FOMC Wall Street'
+                }
             ];
 
             const FLAGS_BY_CCY = {
@@ -647,6 +868,7 @@
             let selectedTimeZone = tzPreference === 'LOCAL' ? detectedLocalTz : tzPreference;
             let impactFilter = 'ALL';
             let activeMobileTab = 'events';
+            let activeHolidaysTab = 'today';
             let highlightedMarketId = null;
             let currentEventsPage = 0;
 
@@ -665,6 +887,7 @@
             const globalStatusDot = document.getElementById('global-status-dot');
             const globalStatusText = document.getElementById('global-status-text');
             const overlapPill = document.getElementById('overlap-pill');
+            const holidayPill = document.getElementById('holiday-pill');
             const nextActionLabel = document.getElementById('next-action-label');
             const nextActionTime = document.getElementById('next-action-time');
             const marketsGridEl = document.getElementById('markets-grid');
@@ -783,6 +1006,17 @@
                 return getUtcOffsetMinutes(date, toTz) - getUtcOffsetMinutes(date, fromTz);
             }
 
+            // Convierte una fecha/hora local de una zona IANA a epoch UTC real (exacto incluso cruzando DST)
+            function zonedWallTimeToUtcMs(year, month, day, minsOfDay, timeZone) {
+                const hour = Math.floor(minsOfDay / 60);
+                const minute = minsOfDay % 60;
+                const guessUtcMs = Date.UTC(year, month - 1, day, hour, minute, 0);
+                const offset1 = getUtcOffsetMinutes(new Date(guessUtcMs), timeZone);
+                const refinedMs = guessUtcMs - offset1 * 60000;
+                const offset2 = getUtcOffsetMinutes(new Date(refinedMs), timeZone);
+                return guessUtcMs - offset2 * 60000;
+            }
+
             function getTzShortLabel(date, timeZone) {
                 try {
                     const parts = new Intl.DateTimeFormat('es-ES', {
@@ -805,20 +1039,466 @@
                 return [[s, 1440], [0, (s + dur) - 1440]];
             }
 
+            function calendarDayDiff(partsA, partsB) {
+                const utcA = Date.UTC(partsA.year, partsA.month - 1, partsA.day);
+                const utcB = Date.UTC(partsB.year, partsB.month - 1, partsB.day);
+                return Math.round((utcA - utcB) / 86400000);
+            }
+
             // =========================================================================
-            // 5. MOTOR DE EVALUACIÓN DE SESIONES DE BOLSA
+            // 4B. MOTOR OFICIAL DE FESTIVOS BURSÁTILES Y CIERRES ANTICIPADOS (2025–2030+)
             // =========================================================================
-            function evaluateMarket(market, now) {
+            function dateKey(year, month, day) {
+                return `${year}-${pad2(month)}-${pad2(day)}`;
+            }
+
+            function addUtcDays(year, month, day, delta) {
+                const d = new Date(Date.UTC(year, month - 1, day + delta));
+                return {
+                    year: d.getUTCFullYear(),
+                    month: d.getUTCMonth() + 1,
+                    day: d.getUTCDate(),
+                    weekday: d.getUTCDay()
+                };
+            }
+
+            function getEasterDate(year) {
+                const a = year % 19;
+                const b = Math.floor(year / 100);
+                const c = year % 100;
+                const d = Math.floor(b / 4);
+                const e = b % 4;
+                const f = Math.floor((b + 8) / 25);
+                const g = Math.floor((b - f + 1) / 3);
+                const h = (19 * a + b - d - g + 15) % 30;
+                const i = Math.floor(c / 4);
+                const k = c % 4;
+                const l = (32 + 2 * e + 2 * i - h - k) % 7;
+                const m = Math.floor((a + 11 * h + 22 * l) / 451);
+                const month = Math.floor((h + l - 7 * m + 114) / 31);
+                const day = ((h + l - 7 * m + 114) % 31) + 1;
+                return { year, month, day };
+            }
+
+            function nthWeekdayKey(year, month, targetWeekday, n) {
+                if (n > 0) {
+                    const firstWd = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+                    const day = 1 + ((targetWeekday - firstWd + 7) % 7) + (n - 1) * 7;
+                    return dateKey(year, month, day);
+                }
+                const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+                const lastWd = new Date(Date.UTC(year, month - 1, lastDay)).getUTCDay();
+                const day = lastDay - ((lastWd - targetWeekday + 7) % 7);
+                return dateKey(year, month, day);
+            }
+
+            // Regla NYSE: Sábado -> Viernes (salvo 1 ene); Domingo -> Lunes
+            function observedUSKey(year, month, day, skipSatToPrevYear) {
+                const wd = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+                if (wd === 6) {
+                    if (skipSatToPrevYear) return null;
+                    const prev = addUtcDays(year, month, day, -1);
+                    return dateKey(prev.year, prev.month, prev.day);
+                }
+                if (wd === 0) {
+                    const next = addUtcDays(year, month, day, 1);
+                    return dateKey(next.year, next.month, next.day);
+                }
+                return dateKey(year, month, day);
+            }
+
+            // Regla UK / Australia: Sábado o Domingo -> Lunes siguiente
+            function observedNextMonKey(year, month, day) {
+                const wd = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+                if (wd === 6) {
+                    const mon = addUtcDays(year, month, day, 2);
+                    return dateKey(mon.year, mon.month, mon.day);
+                }
+                if (wd === 0) {
+                    const mon = addUtcDays(year, month, day, 1);
+                    return dateKey(mon.year, mon.month, mon.day);
+                }
+                return dateKey(year, month, day);
+            }
+
+            // Regla Hong Kong: Solo Domingo se traslada al lunes (el sábado no se sustituye)
+            function observedSunToMonKey(year, month, day) {
+                const wd = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+                if (wd === 0) {
+                    const mon = addUtcDays(year, month, day, 1);
+                    return dateKey(mon.year, mon.month, mon.day);
+                }
+                return dateKey(year, month, day);
+            }
+
+            // Navidad + Boxing Day para UK (LSE) y Australia (ASX)
+            function addUkAuXmasSubstitutes(map, year) {
+                const wd25 = new Date(Date.UTC(year, 11, 25)).getUTCDay();
+                if (wd25 === 5) {
+                    map[dateKey(year, 12, 25)] = { type: 'HOLIDAY', name: 'Navidad' };
+                    map[dateKey(year, 12, 28)] = { type: 'HOLIDAY', name: 'Boxing Day (sust.)' };
+                } else if (wd25 === 6) {
+                    map[dateKey(year, 12, 27)] = { type: 'HOLIDAY', name: 'Navidad (sust.)' };
+                    map[dateKey(year, 12, 28)] = { type: 'HOLIDAY', name: 'Boxing Day (sust.)' };
+                } else if (wd25 === 0) {
+                    map[dateKey(year, 12, 26)] = { type: 'HOLIDAY', name: 'Boxing Day' };
+                    map[dateKey(year, 12, 27)] = { type: 'HOLIDAY', name: 'Navidad (sust.)' };
+                } else {
+                    map[dateKey(year, 12, 25)] = { type: 'HOLIDAY', name: 'Navidad' };
+                    map[dateKey(year, 12, 26)] = { type: 'HOLIDAY', name: 'Boxing Day' };
+                }
+            }
+
+            // Navidad + primer día hábil tras Navidad según ordenanza oficial HKEX
+            function addHkexXmas(map, year) {
+                const wd25 = new Date(Date.UTC(year, 11, 25)).getUTCDay();
+                if (wd25 === 5) {
+                    // 25 dic viernes (festivo), 26 dic sábado (NO se traslada al lunes en HK)
+                    map[dateKey(year, 12, 25)] = { type: 'HOLIDAY', name: 'Navidad' };
+                } else if (wd25 === 6) {
+                    // 25 dic sábado, 26 dic domingo -> solo lunes 27 dic festivo en HKEX
+                    map[dateKey(year, 12, 27)] = { type: 'HOLIDAY', name: 'Post-Navidad (sust.)' };
+                } else if (wd25 === 0) {
+                    // 25 dic domingo -> lunes 26 y martes 27 festivos
+                    map[dateKey(year, 12, 26)] = { type: 'HOLIDAY', name: 'Post-Navidad' };
+                    map[dateKey(year, 12, 27)] = { type: 'HOLIDAY', name: 'Navidad (sust.)' };
+                } else {
+                    map[dateKey(year, 12, 25)] = { type: 'HOLIDAY', name: 'Navidad' };
+                    map[dateKey(year, 12, 26)] = { type: 'HOLIDAY', name: 'Post-Navidad' };
+                }
+            }
+
+            // Último día hábil antes del 25 dic y antes del 1 ene (LSE y ASX)
+            function addLastBizDayYearEndHalfDays(map, year, closeMin) {
+                for (let d = 24; d >= 22; d--) {
+                    const wd = new Date(Date.UTC(year, 11, d)).getUTCDay();
+                    const k = dateKey(year, 12, d);
+                    if (wd >= 1 && wd <= 5 && !map[k]) {
+                        map[k] = { type: 'EARLY_CLOSE', name: 'Nochebuena', close: closeMin };
+                        break;
+                    }
+                }
+                for (let d = 31; d >= 29; d--) {
+                    const wd = new Date(Date.UTC(year, 11, d)).getUTCDay();
+                    const k = dateKey(year, 12, d);
+                    if (wd >= 1 && wd <= 5 && !map[k]) {
+                        map[k] = { type: 'EARLY_CLOSE', name: 'Nochevieja', close: closeMin };
+                        break;
+                    }
+                }
+            }
+
+            // Equinoccios oficiales de Japón (2024–2032) para el calendario JPX/TSE
+            const JP_VERNAL_DAY = { 2024: 20, 2025: 20, 2026: 20, 2027: 21, 2028: 20, 2029: 20, 2030: 20, 2031: 21, 2032: 20 };
+            const JP_AUTUMN_DAY = { 2024: 22, 2025: 23, 2026: 23, 2027: 23, 2028: 22, 2029: 23, 2030: 23, 2031: 23, 2032: 22 };
+
+            // Festivos lunares y móviles oficiales de HKEX verificados (2025–2030)
+            const HKEX_LUNAR_TABLE = {
+                2025: {
+                    '2025-01-28': { type: 'EARLY_CLOSE', name: 'Víspera Año Lunar', close: 720, noLunch: true },
+                    '2025-01-29': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2025-01-30': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2025-01-31': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2025-04-04': { type: 'HOLIDAY', name: 'Festival Ching Ming' },
+                    '2025-05-05': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2025-10-07': { type: 'HOLIDAY', name: 'Post-Medio Otoño' },
+                    '2025-10-29': { type: 'HOLIDAY', name: 'Festival Chung Yeung' }
+                },
+                2026: {
+                    '2026-02-16': { type: 'EARLY_CLOSE', name: 'Víspera Año Lunar', close: 720, noLunch: true },
+                    '2026-02-17': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2026-02-18': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2026-02-19': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2026-04-06': { type: 'HOLIDAY', name: 'Post-Ching Ming' },
+                    '2026-04-07': { type: 'HOLIDAY', name: 'Post-Lunes Pascua' },
+                    '2026-05-25': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2026-06-19': { type: 'HOLIDAY', name: 'Festival Tuen Ng' },
+                    '2026-10-19': { type: 'HOLIDAY', name: 'Festival Chung Yeung' }
+                },
+                2027: {
+                    '2027-02-05': { type: 'EARLY_CLOSE', name: 'Víspera Año Lunar', close: 720, noLunch: true },
+                    '2027-02-08': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2027-02-09': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2027-04-05': { type: 'HOLIDAY', name: 'Festival Ching Ming' },
+                    '2027-05-13': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2027-06-09': { type: 'HOLIDAY', name: 'Festival Tuen Ng' },
+                    '2027-09-16': { type: 'HOLIDAY', name: 'Post-Medio Otoño' },
+                    '2027-10-08': { type: 'HOLIDAY', name: 'Festival Chung Yeung' }
+                },
+                2028: {
+                    '2028-01-25': { type: 'EARLY_CLOSE', name: 'Víspera Año Lunar', close: 720, noLunch: true },
+                    '2028-01-26': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2028-01-27': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2028-01-28': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2028-04-04': { type: 'HOLIDAY', name: 'Festival Ching Ming' },
+                    '2028-05-02': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2028-05-29': { type: 'HOLIDAY', name: 'Festival Tuen Ng' },
+                    '2028-10-04': { type: 'HOLIDAY', name: 'Post-Medio Otoño' },
+                    '2028-10-26': { type: 'HOLIDAY', name: 'Festival Chung Yeung' }
+                },
+                2029: {
+                    '2029-02-12': { type: 'EARLY_CLOSE', name: 'Víspera Año Lunar', close: 720, noLunch: true },
+                    '2029-02-13': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2029-02-14': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2029-02-15': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2029-04-04': { type: 'HOLIDAY', name: 'Festival Ching Ming' },
+                    '2029-05-21': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2029-09-24': { type: 'HOLIDAY', name: 'Post-Medio Otoño' },
+                    '2029-10-16': { type: 'HOLIDAY', name: 'Festival Chung Yeung' }
+                },
+                2030: {
+                    '2030-02-04': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2030-02-05': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2030-02-06': { type: 'HOLIDAY', name: 'Año Nuevo Lunar' },
+                    '2030-04-04': { type: 'HOLIDAY', name: 'Festival Ching Ming' },
+                    '2030-05-09': { type: 'HOLIDAY', name: 'Cumpleaños de Buda' },
+                    '2030-06-05': { type: 'HOLIDAY', name: 'Festival Tuen Ng' },
+                    '2030-09-13': { type: 'HOLIDAY', name: 'Post-Medio Otoño' }
+                }
+            };
+
+            const yearScheduleCache = {};
+
+            function buildMarketYearSchedule(marketId, year) {
+                const cacheKey = `${marketId}:${year}`;
+                if (yearScheduleCache[cacheKey]) return yearScheduleCache[cacheKey];
+
+                const map = {};
+                const easter = getEasterDate(year);
+                const goodFriday = addUtcDays(easter.year, easter.month, easter.day, -2);
+                const easterMonday = addUtcDays(easter.year, easter.month, easter.day, 1);
+                const gfKey = dateKey(goodFriday.year, goodFriday.month, goodFriday.day);
+                const emKey = dateKey(easterMonday.year, easterMonday.month, easterMonday.day);
+
+                if (marketId === 'nyse') {
+                    const nyKey = observedUSKey(year, 1, 1, true);
+                    if (nyKey) map[nyKey] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[nthWeekdayKey(year, 1, 1, 3)] = { type: 'HOLIDAY', name: 'Día de M. L. King' };
+                    map[nthWeekdayKey(year, 2, 1, 3)] = { type: 'HOLIDAY', name: 'Día de los Presidentes' };
+                    map[gfKey] = { type: 'HOLIDAY', name: 'Viernes Santo' };
+                    map[nthWeekdayKey(year, 5, 1, -1)] = { type: 'HOLIDAY', name: 'Memorial Day' };
+                    map[observedUSKey(year, 6, 19, false)] = { type: 'HOLIDAY', name: 'Juneteenth' };
+                    const july4Key = observedUSKey(year, 7, 4, false);
+                    map[july4Key] = { type: 'HOLIDAY', name: 'Día Independencia' };
+                    // Cierre anticipado 3 julio (13:00 ET) solo si cae lun–jue y no es el festivo observado
+                    const wdJul3 = new Date(Date.UTC(year, 6, 3)).getUTCDay();
+                    const jul3Key = dateKey(year, 7, 3);
+                    if (wdJul3 >= 1 && wdJul3 <= 4 && !map[jul3Key]) {
+                        map[jul3Key] = { type: 'EARLY_CLOSE', name: 'Víspera 4 Julio', close: 780, postClose: 1020 };
+                    }
+                    map[nthWeekdayKey(year, 9, 1, 1)] = { type: 'HOLIDAY', name: 'Labor Day' };
+                    const tgKey = nthWeekdayKey(year, 11, 4, 4);
+                    map[tgKey] = { type: 'HOLIDAY', name: 'Acción de Gracias' };
+                    const tgDay = Number(tgKey.slice(8, 10));
+                    map[dateKey(year, 11, tgDay + 1)] = { type: 'EARLY_CLOSE', name: 'Black Friday', close: 780, postClose: 1020 };
+                    const xmasKey = observedUSKey(year, 12, 25, false);
+                    map[xmasKey] = { type: 'HOLIDAY', name: 'Navidad' };
+                    const wdDec24 = new Date(Date.UTC(year, 11, 24)).getUTCDay();
+                    const dec24Key = dateKey(year, 12, 24);
+                    if (wdDec24 >= 1 && wdDec24 <= 4 && !map[dec24Key]) {
+                        map[dec24Key] = { type: 'EARLY_CLOSE', name: 'Nochebuena', close: 780, postClose: 1020 };
+                    }
+                } else if (marketId === 'lse') {
+                    map[observedNextMonKey(year, 1, 1)] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[gfKey] = { type: 'HOLIDAY', name: 'Viernes Santo' };
+                    map[emKey] = { type: 'HOLIDAY', name: 'Lunes de Pascua' };
+                    map[nthWeekdayKey(year, 5, 1, 1)] = { type: 'HOLIDAY', name: 'Early May Holiday' };
+                    map[nthWeekdayKey(year, 5, 1, -1)] = { type: 'HOLIDAY', name: 'Spring Bank Holiday' };
+                    map[nthWeekdayKey(year, 8, 1, -1)] = { type: 'HOLIDAY', name: 'Summer Bank Holiday' };
+                    addUkAuXmasSubstitutes(map, year);
+                    addLastBizDayYearEndHalfDays(map, year, 750); // 12:30 hora Londres
+                } else if (marketId === 'eu') {
+                    // Calendario oficial BME / TARGET (sin sustitución de fines de semana)
+                    map[dateKey(year, 1, 1)] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[gfKey] = { type: 'HOLIDAY', name: 'Viernes Santo' };
+                    map[emKey] = { type: 'HOLIDAY', name: 'Lunes de Pascua' };
+                    map[dateKey(year, 5, 1)] = { type: 'HOLIDAY', name: 'Día del Trabajo' };
+                    map[dateKey(year, 12, 25)] = { type: 'HOLIDAY', name: 'Navidad' };
+                    map[dateKey(year, 12, 26)] = { type: 'HOLIDAY', name: 'San Esteban' };
+                    // Medias sesiones oficiales BME (cierre 14:00 CET) si caen en día hábil
+                    const wd24 = new Date(Date.UTC(year, 11, 24)).getUTCDay();
+                    if (wd24 >= 1 && wd24 <= 5) {
+                        map[dateKey(year, 12, 24)] = { type: 'EARLY_CLOSE', name: 'Nochebuena', close: 840 };
+                    }
+                    const wd31 = new Date(Date.UTC(year, 11, 31)).getUTCDay();
+                    if (wd31 >= 1 && wd31 <= 5) {
+                        map[dateKey(year, 12, 31)] = { type: 'EARLY_CLOSE', name: 'Nochevieja', close: 840 };
+                    }
+                } else if (marketId === 'tse') {
+                    // Cierres propios del mercado japonés JPX (31 dic y 1–3 ene)
+                    map[dateKey(year, 1, 1)] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[dateKey(year, 1, 2)] = { type: 'HOLIDAY', name: 'Festivo Año Nuevo' };
+                    map[dateKey(year, 1, 3)] = { type: 'HOLIDAY', name: 'Festivo Año Nuevo' };
+                    map[dateKey(year, 12, 31)] = { type: 'HOLIDAY', name: 'Cierre Fin de Año' };
+
+                    const national = [
+                        { m: 1, d: 1, name: 'Año Nuevo' },
+                        { key: nthWeekdayKey(year, 1, 1, 2), name: 'Mayoría de Edad' },
+                        { m: 2, d: 11, name: 'Fundación Nacional' },
+                        { m: 2, d: 23, name: 'Cumpleaños Emperador' },
+                        { m: 3, d: JP_VERNAL_DAY[year] || 20, name: 'Equinoccio Primavera' },
+                        { m: 4, d: 29, name: 'Día de Showa' },
+                        { m: 5, d: 3, name: 'Día Constitución' },
+                        { m: 5, d: 4, name: 'Día del Verdor' },
+                        { m: 5, d: 5, name: 'Día de los Niños' },
+                        { key: nthWeekdayKey(year, 7, 1, 3), name: 'Día del Mar' },
+                        { m: 8, d: 11, name: 'Día de la Montaña' },
+                        { key: nthWeekdayKey(year, 9, 1, 3), name: 'Respeto Mayores' },
+                        { m: 9, d: JP_AUTUMN_DAY[year] || 23, name: 'Equinoccio Otoño' },
+                        { key: nthWeekdayKey(year, 10, 1, 2), name: 'Día del Deporte' },
+                        { m: 11, d: 3, name: 'Día de la Cultura' },
+                        { m: 11, d: 23, name: 'Acción Gracias Trabajo' }
+                    ];
+
+                    const nationalSet = new Set();
+                    for (const item of national) {
+                        const k = item.key || dateKey(year, item.m, item.d);
+                        nationalSet.add(k);
+                        map[k] = { type: 'HOLIDAY', name: item.name };
+                    }
+
+                    // Regla legal japonesa: si un festivo nacional cae en domingo, el siguiente día hábil libre es festivo
+                    for (const k of Array.from(nationalSet)) {
+                        const y = Number(k.slice(0, 4));
+                        const m = Number(k.slice(5, 7));
+                        const d = Number(k.slice(8, 10));
+                        if (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0) {
+                            let step = 1;
+                            while (step <= 5) {
+                                const cand = addUtcDays(y, m, d, step);
+                                const ck = dateKey(cand.year, cand.month, cand.day);
+                                if (!nationalSet.has(ck) && cand.weekday >= 1 && cand.weekday <= 5) {
+                                    map[ck] = { type: 'HOLIDAY', name: `${map[k].name} (sust.)` };
+                                    break;
+                                }
+                                step++;
+                            }
+                        }
+                    }
+
+                    // Regla del Día del Ciudadano (puente legal en septiembre entre dos festivos nacionales, ej. 22 sep 2026)
+                    for (let d = 19; d <= 24; d++) {
+                        const k = dateKey(year, 9, d);
+                        if (!map[k]) {
+                            const prevK = dateKey(year, 9, d - 1);
+                            const nextK = dateKey(year, 9, d + 1);
+                            if (nationalSet.has(prevK) && nationalSet.has(nextK)) {
+                                map[k] = { type: 'HOLIDAY', name: 'Festivo Puente JP' };
+                            }
+                        }
+                    }
+                } else if (marketId === 'hkex') {
+                    // Regla oficial HKEX: solo domingos se trasladan al lunes
+                    map[observedSunToMonKey(year, 1, 1)] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[gfKey] = { type: 'HOLIDAY', name: 'Viernes Santo' };
+                    map[emKey] = { type: 'HOLIDAY', name: 'Lunes de Pascua' };
+                    map[observedSunToMonKey(year, 5, 1)] = { type: 'HOLIDAY', name: 'Día del Trabajo' };
+                    map[observedSunToMonKey(year, 7, 1)] = { type: 'HOLIDAY', name: 'Fundación HKSAR' };
+                    map[observedSunToMonKey(year, 10, 1)] = { type: 'HOLIDAY', name: 'Día Nacional China' };
+                    addHkexXmas(map, year);
+                    if (HKEX_LUNAR_TABLE[year]) {
+                        Object.assign(map, HKEX_LUNAR_TABLE[year]);
+                    }
+                    // Medias sesiones HKEX (solo sesión matinal hasta las 12:00 HKT)
+                    const wd24 = new Date(Date.UTC(year, 11, 24)).getUTCDay();
+                    if (wd24 >= 1 && wd24 <= 5 && !map[dateKey(year, 12, 24)]) {
+                        map[dateKey(year, 12, 24)] = { type: 'EARLY_CLOSE', name: 'Nochebuena', close: 720, noLunch: true };
+                    }
+                    const wd31 = new Date(Date.UTC(year, 11, 31)).getUTCDay();
+                    if (wd31 >= 1 && wd31 <= 5 && !map[dateKey(year, 12, 31)]) {
+                        map[dateKey(year, 12, 31)] = { type: 'EARLY_CLOSE', name: 'Nochevieja', close: 720, noLunch: true };
+                    }
+                } else if (marketId === 'asx') {
+                    map[observedNextMonKey(year, 1, 1)] = { type: 'HOLIDAY', name: 'Año Nuevo' };
+                    map[observedNextMonKey(year, 1, 26)] = { type: 'HOLIDAY', name: 'Australia Day' };
+                    map[gfKey] = { type: 'HOLIDAY', name: 'Viernes Santo' };
+                    map[emKey] = { type: 'HOLIDAY', name: 'Lunes de Pascua' };
+                    // ANZAC Day (25 abr): en ASX no se sustituye al lunes si cae en fin de semana
+                    const wdAnzac = new Date(Date.UTC(year, 3, 25)).getUTCDay();
+                    if (wdAnzac >= 1 && wdAnzac <= 5) {
+                        map[dateKey(year, 4, 25)] = { type: 'HOLIDAY', name: 'ANZAC Day' };
+                    }
+                    map[nthWeekdayKey(year, 6, 1, 2)] = { type: 'HOLIDAY', name: 'Cumpleaños del Rey' };
+                    addUkAuXmasSubstitutes(map, year);
+                    addLastBizDayYearEndHalfDays(map, year, 850); // 14:10 hora Sídney
+                }
+
+                yearScheduleCache[cacheKey] = map;
+                return map;
+            }
+
+            function getMarketDaySchedule(marketId, year, month, day) {
+                const wd = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+                if (wd === 0 || wd === 6) {
+                    return { type: 'WEEKEND', name: 'Fin de semana' };
+                }
+                const yearMap = buildMarketYearSchedule(marketId, year);
+                const k = dateKey(year, month, day);
+                return yearMap[k] || { type: 'REGULAR', name: null };
+            }
+
+            // Cuenta regresiva exacta en segundos reales hasta la próxima apertura hábil (DST-exact)
+            function findNextRealOpenSeconds(market, now, nowParts) {
+                for (let dOffset = 1; dOffset <= 14; dOffset++) {
+                    const next = addUtcDays(nowParts.year, nowParts.month, nowParts.day, dOffset);
+                    const sched = getMarketDaySchedule(market.id, next.year, next.month, next.day);
+                    if (sched.type === 'REGULAR' || sched.type === 'EARLY_CLOSE') {
+                        const targetUtcMs = zonedWallTimeToUtcMs(next.year, next.month, next.day, market.open, market.tz);
+                        const diffSec = Math.round((targetUtcMs - now.getTime()) / 1000);
+                        if (diffSec > 0) return diffSec;
+                    }
+                }
+                return 86400;
+            }
+
+            function findNextUpcomingSpecialDay(marketId, nowParts, maxDays) {
+                const limit = maxDays || 120;
+                for (let dOffset = 0; dOffset <= limit; dOffset++) {
+                    const d = addUtcDays(nowParts.year, nowParts.month, nowParts.day, dOffset);
+                    const sched = getMarketDaySchedule(marketId, d.year, d.month, d.day);
+                    if (sched.type === 'HOLIDAY' || sched.type === 'EARLY_CLOSE') {
+                        return {
+                            daysAway: dOffset,
+                            year: d.year,
+                            month: d.month,
+                            day: d.day,
+                            type: sched.type,
+                            name: sched.name,
+                            close: sched.close || null
+                        };
+                    }
+                }
+                return null;
+            }
+
+            // =========================================================================
+            // 5. MOTOR DE EVALUACIÓN DE SESIONES DE BOLSA (CON FESTIVOS REALES Y DST)
+            // =========================================================================
+            function evaluateMarket(market, now, viewerParts) {
                 const p = getZonedParts(now, market.tz);
                 const curSecs = p.totalSeconds;
-                const openSecs = market.open * 60;
-                const closeSecs = market.close * 60;
-                const preSecs = market.preOpen !== undefined ? market.preOpen * 60 : null;
-                const postSecs = market.postClose !== undefined ? market.postClose * 60 : null;
-                const lunchStartSecs = market.lunchStart !== undefined ? market.lunchStart * 60 : null;
-                const lunchEndSecs = market.lunchEnd !== undefined ? market.lunchEnd * 60 : null;
+                const todaySched = getMarketDaySchedule(market.id, p.year, p.month, p.day);
+                const isHoliday = todaySched.type === 'HOLIDAY';
+                const isWeekend = todaySched.type === 'WEEKEND';
+                const isEarlyClose = todaySched.type === 'EARLY_CLOSE';
 
-                const isWeekend = p.weekday === 0 || p.weekday === 6;
+                const effectiveCloseMin = isEarlyClose ? todaySched.close : market.close;
+                const effectivePostMin = isEarlyClose
+                    ? (todaySched.postClose !== undefined ? todaySched.postClose : null)
+                    : (market.postClose !== undefined ? market.postClose : null);
+                const effectiveLunchStartMin = (isEarlyClose && todaySched.noLunch)
+                    ? null
+                    : (market.lunchStart !== undefined ? market.lunchStart : null);
+                const effectiveLunchEndMin = (isEarlyClose && todaySched.noLunch)
+                    ? null
+                    : (market.lunchEnd !== undefined ? market.lunchEnd : null);
+
+                const openSecs = market.open * 60;
+                const closeSecs = effectiveCloseMin * 60;
+                const preSecs = market.preOpen !== undefined ? market.preOpen * 60 : null;
+                const postSecs = effectivePostMin !== null ? effectivePostMin * 60 : null;
+                const lunchStartSecs = effectiveLunchStartMin !== null ? effectiveLunchStartMin * 60 : null;
+                const lunchEndSecs = effectiveLunchEndMin !== null ? effectiveLunchEndMin * 60 : null;
 
                 let status = 'CLOSED';
                 let label = 'Cerrado';
@@ -826,9 +1506,16 @@
                 let secondsToNext = 0;
                 let progress = 0;
 
-                if (isWeekend) {
-                    const daysToMon = p.weekday === 6 ? 2 : 1;
-                    secondsToNext = (daysToMon * 86400 - curSecs) + openSecs;
+                if (isHoliday) {
+                    status = 'HOLIDAY';
+                    label = 'Festivo';
+                    nextAction = 'Abre';
+                    secondsToNext = findNextRealOpenSeconds(market, now, p);
+                } else if (isWeekend) {
+                    status = 'CLOSED';
+                    label = 'Cerrado';
+                    nextAction = 'Abre';
+                    secondsToNext = findNextRealOpenSeconds(market, now, p);
                 } else if (curSecs >= openSecs && curSecs < closeSecs) {
                     if (lunchStartSecs !== null && curSecs >= lunchStartSecs && curSecs < lunchEndSecs) {
                         status = 'LUNCH';
@@ -838,12 +1525,12 @@
                         progress = ((lunchStartSecs - openSecs) / (closeSecs - openSecs)) * 100;
                     } else {
                         status = 'OPEN';
-                        label = 'Abierto';
+                        label = isEarlyClose ? '½ Jor.' : 'Abierto';
                         if (lunchStartSecs !== null && curSecs < lunchStartSecs) {
                             nextAction = 'Pausa';
                             secondsToNext = lunchStartSecs - curSecs;
                         } else {
-                            nextAction = 'Cierra';
+                            nextAction = isEarlyClose ? 'Cierre ant.' : 'Cierra';
                             secondsToNext = closeSecs - curSecs;
                         }
                         progress = Math.min(100, Math.max(0, ((curSecs - openSecs) / (closeSecs - openSecs)) * 100));
@@ -861,23 +1548,31 @@
                     secondsToNext = postSecs - curSecs;
                     progress = Math.min(100, Math.max(0, ((curSecs - closeSecs) / (postSecs - closeSecs)) * 100));
                 } else {
-                    // Día hábil fuera de horario
                     if (curSecs < openSecs) {
                         secondsToNext = openSecs - curSecs;
                     } else {
-                        const daysToNextOpen = p.weekday === 5 ? 3 : 1;
-                        secondsToNext = (daysToNextOpen * 86400 - curSecs) + openSecs;
+                        secondsToNext = findNextRealOpenSeconds(market, now, p);
                     }
                 }
 
                 const offsetDiff = getOffsetDiffMinutes(now, market.tz, selectedTimeZone);
                 const convertedOpen = minsToHHMM(market.open + offsetDiff);
-                const convertedClose = minsToHHMM(market.close + offsetDiff);
+                const convertedClose = minsToHHMM(effectiveCloseMin + offsetDiff);
+                const dayDelta = viewerParts ? calendarDayDiff(p, viewerParts) : 0;
 
                 return {
                     market,
+                    nowParts: p,
+                    dayDelta,
                     status,
                     label,
+                    isHoliday,
+                    isEarlyClose,
+                    dayNote: todaySched.name,
+                    effectiveCloseMin,
+                    effectivePostMin,
+                    effectiveLunchStartMin,
+                    effectiveLunchEndMin,
                     nextAction,
                     secondsToNext,
                     progress,
@@ -892,9 +1587,8 @@
             // =========================================================================
             // 6. RENDERIZADO EFICIENTE (SIN RECONSTRUIR DOM CADA SEGUNDO)
             // =========================================================================
-            function renderHeader(now, evaluatedMarkets) {
-                const p = getZonedParts(now, selectedTimeZone);
-                masterClockEl.textContent = `${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
+            function renderHeader(now, viewerParts, evaluatedMarkets) {
+                masterClockEl.textContent = `${pad2(viewerParts.hour)}:${pad2(viewerParts.minute)}:${pad2(viewerParts.second)}`;
 
                 const abbr = getTzShortLabel(now, selectedTimeZone);
                 tzAbbrLabelEl.textContent = abbr;
@@ -913,13 +1607,19 @@
                 }
 
                 const openMarkets = evaluatedMarkets.filter(m => m.status === 'OPEN');
+                const holidayMarkets = evaluatedMarkets.filter(m => m.isHoliday);
+                const earlyMarkets = evaluatedMarkets.filter(m => m.isEarlyClose);
                 const openIds = new Set(openMarkets.map(m => m.market.id));
-                const isWeekend = p.weekday === 0 || p.weekday === 6;
+                const isWeekend = viewerParts.weekday === 0 || viewerParts.weekday === 6;
 
                 if (openMarkets.length > 0) {
                     globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 shrink-0';
                     globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-ring';
                     globalStatusText.textContent = openMarkets.length === 1 ? '1 Bolsa abierta' : `${openMarkets.length} Bolsas abiertas`;
+                } else if (holidayMarkets.length === evaluatedMarkets.length) {
+                    globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/30 shrink-0';
+                    globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-violet-500';
+                    globalStatusText.textContent = 'Festivo global';
                 } else if (isWeekend) {
                     globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shrink-0';
                     globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
@@ -927,7 +1627,7 @@
                 } else {
                     globalStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/25 shrink-0';
                     globalStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
-                    globalStatusText.textContent = 'Sesión extendida';
+                    globalStatusText.textContent = 'Fuera de sesión';
                 }
 
                 // Detectar solapamientos de alta liquidez
@@ -947,6 +1647,23 @@
                     overlapPill.classList.add('hidden');
                 }
 
+                // Aviso compacto clicable si hay festivos o cierres anticipados hoy
+                if (holidayPill) {
+                    const alerts = [];
+                    if (holidayMarkets.length > 0) {
+                        alerts.push(holidayMarkets.length === 1 ? '1 festivo' : `${holidayMarkets.length} festivos`);
+                    }
+                    if (earlyMarkets.length > 0) {
+                        alerts.push(earlyMarkets.length === 1 ? '1 ½ jor.' : `${earlyMarkets.length} ½ jor.`);
+                    }
+                    if (alerts.length > 0) {
+                        holidayPill.textContent = alerts.join(' · ');
+                        holidayPill.classList.remove('hidden');
+                    } else {
+                        holidayPill.classList.add('hidden');
+                    }
+                }
+
                 const soonest = [...evaluatedMarkets].sort((a, b) => a.secondsToNext - b.secondsToNext)[0];
                 if (soonest) {
                     nextActionLabel.textContent = `${soonest.market.short} ${soonest.nextAction.toLowerCase()}`;
@@ -961,7 +1678,7 @@
                 let html = '';
                 for (const market of MARKETS) {
                     html += `
-                        <article data-market-id="${market.id}" class="market-card cursor-pointer select-none bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm active:scale-[0.985] transition-all flex flex-col justify-between gap-1">
+                        <article data-market-id="${market.id}" class="market-card card-elevated cursor-pointer select-none bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 active:scale-[0.985] transition-all flex flex-col justify-between gap-1">
                             <div class="flex items-center justify-between gap-1">
                                 <div class="flex items-center gap-1 min-w-0">
                                     <span class="text-xs sm:text-sm leading-none shrink-0">${market.flag}</span>
@@ -973,9 +1690,12 @@
                                 </span>
                             </div>
 
-                            <div class="market-timebox flex items-center justify-between bg-slate-50 dark:bg-slate-900/90 rounded-lg px-2 py-1 border border-slate-100 dark:border-slate-800/90">
+                            <div class="market-timebox flex items-center justify-between bg-slate-50/90 dark:bg-slate-900/80 rounded-lg px-2 py-1 border border-slate-100 dark:border-slate-800/80">
                                 <div class="leading-none">
-                                    <div class="text-[8px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Local</div>
+                                    <div class="flex items-center gap-1 mb-0.5">
+                                        <span class="text-[8px] uppercase tracking-wider text-slate-400 font-medium">Local</span>
+                                        <span data-ref="dayDelta" class="hidden text-[7.5px] font-mono font-bold px-1 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 leading-tight">+1d</span>
+                                    </div>
                                     <div class="font-mono tnum text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
                                         <span data-ref="localShort" class="sm:hidden">--:--</span>
                                         <span data-ref="localFull" class="hidden sm:inline">--:--:--</span>
@@ -993,7 +1713,7 @@
                                 </div>
                                 <div class="flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400 font-mono tnum leading-none">
                                     <span data-ref="hours">--:--–--:--</span>
-                                    <span class="text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium">${market.index}</span>
+                                    <span data-ref="subInfo" class="text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium">${market.index}</span>
                                 </div>
                             </div>
                         </article>
@@ -1009,33 +1729,49 @@
                         badge: card.querySelector('[data-ref="badge"]'),
                         dot: card.querySelector('[data-ref="dot"]'),
                         statusText: card.querySelector('[data-ref="statusText"]'),
+                        dayDelta: card.querySelector('[data-ref="dayDelta"]'),
                         localShort: card.querySelector('[data-ref="localShort"]'),
                         localFull: card.querySelector('[data-ref="localFull"]'),
                         nextAction: card.querySelector('[data-ref="nextAction"]'),
                         countdown: card.querySelector('[data-ref="countdown"]'),
                         bar: card.querySelector('[data-ref="bar"]'),
-                        hours: card.querySelector('[data-ref="hours"]')
+                        hours: card.querySelector('[data-ref="hours"]'),
+                        subInfo: card.querySelector('[data-ref="subInfo"]')
                     };
                 }
             }
 
             function renderMarketCards(evaluatedMarkets) {
                 for (const item of evaluatedMarkets) {
-                    const { market, localTimeStr, shortLocalTimeStr, status, label, nextAction, secondsToNext, progress, convertedOpen, convertedClose } = item;
+                    const { market, dayDelta, localTimeStr, shortLocalTimeStr, status, label, isHoliday, isEarlyClose, dayNote, nextAction, secondsToNext, progress, convertedOpen, convertedClose } = item;
                     const ref = marketCardRefs[market.id];
                     if (!ref) continue;
                     const isHighlighted = highlightedMarketId === market.id;
 
                     let badgeTone = 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700';
                     let dotTone = 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
-                    let cardBorder = 'border-slate-200/90 dark:border-slate-800';
+                    let cardBorder = 'border-slate-200/90 dark:border-slate-800/90';
+                    let cardBg = 'bg-white dark:bg-surface-dark';
                     let barColor = 'bg-slate-300 dark:bg-slate-700';
 
                     if (status === 'OPEN') {
-                        badgeTone = 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+                        badgeTone = isEarlyClose
+                            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30'
+                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
                         dotTone = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-ring shrink-0';
-                        cardBorder = 'border-emerald-500/45 dark:border-emerald-500/40';
-                        barColor = 'bg-emerald-500';
+                        cardBorder = isEarlyClose
+                            ? 'border-amber-500/45 dark:border-amber-500/40'
+                            : 'border-emerald-500/45 dark:border-emerald-500/35';
+                        cardBg = isEarlyClose
+                            ? 'bg-white dark:bg-surface-dark'
+                            : 'bg-white dark:bg-emerald-950/15';
+                        barColor = isEarlyClose ? 'bg-amber-500' : 'bg-emerald-500';
+                    } else if (status === 'HOLIDAY') {
+                        badgeTone = 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/30';
+                        dotTone = 'w-1.5 h-1.5 rounded-full bg-violet-500 shrink-0';
+                        cardBorder = 'border-violet-500/35 dark:border-violet-500/30';
+                        cardBg = 'bg-white dark:bg-violet-950/15';
+                        barColor = 'bg-violet-500/40';
                     } else if (status === 'LUNCH') {
                         badgeTone = 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
                         dotTone = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
@@ -1050,7 +1786,7 @@
                         cardBorder = 'border-blue-500 ring-2 ring-blue-500/25';
                     }
 
-                    const nextCardClass = `market-card cursor-pointer select-none bg-white dark:bg-surface-dark border ${cardBorder} rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm active:scale-[0.985] transition-all flex flex-col justify-between gap-1`;
+                    const nextCardClass = `market-card card-elevated cursor-pointer select-none ${cardBg} border ${cardBorder} rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 active:scale-[0.985] transition-all flex flex-col justify-between gap-1`;
                     if (ref.card.className !== nextCardClass) ref.card.className = nextCardClass;
 
                     const nextBadgeClass = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none ${badgeTone}`;
@@ -1058,13 +1794,21 @@
                     if (ref.dot.className !== dotTone) ref.dot.className = dotTone;
                     if (ref.statusText.textContent !== label) ref.statusText.textContent = label;
 
+                    if (dayDelta !== 0) {
+                        const deltaText = dayDelta > 0 ? `+${dayDelta}d` : `${dayDelta}d`;
+                        if (ref.dayDelta.textContent !== deltaText) ref.dayDelta.textContent = deltaText;
+                        ref.dayDelta.classList.remove('hidden');
+                    } else {
+                        ref.dayDelta.classList.add('hidden');
+                    }
+
                     if (ref.localShort.textContent !== shortLocalTimeStr) ref.localShort.textContent = shortLocalTimeStr;
                     if (ref.localFull.textContent !== localTimeStr) ref.localFull.textContent = localTimeStr;
                     if (ref.nextAction.textContent !== nextAction) ref.nextAction.textContent = nextAction;
 
                     const cdStr = formatCountdown(secondsToNext);
                     if (ref.countdown.textContent !== cdStr) ref.countdown.textContent = cdStr;
-                    const nextCdClass = `font-mono tnum text-[10px] sm:text-xs font-bold ${status === 'OPEN' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}`;
+                    const nextCdClass = `font-mono tnum text-[10px] sm:text-xs font-bold ${status === 'OPEN' ? 'text-emerald-600 dark:text-emerald-400' : (status === 'HOLIDAY' ? 'text-violet-600 dark:text-violet-400' : 'text-slate-700 dark:text-slate-200')}`;
                     if (ref.countdown.className !== nextCdClass) ref.countdown.className = nextCdClass;
 
                     const nextBarClass = `h-full rounded-full transition-all duration-700 ${barColor}`;
@@ -1072,63 +1816,94 @@
                     const widthStr = `${progress.toFixed(1)}%`;
                     if (ref.bar.style.width !== widthStr) ref.bar.style.width = widthStr;
 
-                    const hoursStr = `${convertedOpen}–${convertedClose}`;
+                    const hoursStr = isHoliday ? 'Cerrado hoy' : `${convertedOpen}–${convertedClose}`;
                     if (ref.hours.textContent !== hoursStr) ref.hours.textContent = hoursStr;
+
+                    let subText = market.index;
+                    let subClass = 'text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium';
+                    if (isHoliday && dayNote) {
+                        subText = dayNote;
+                        subClass = 'text-violet-600 dark:text-violet-400 truncate pl-1 font-sans font-semibold';
+                    } else if (isEarlyClose && dayNote) {
+                        subText = `½ jor. · ${dayNote}`;
+                        subClass = 'text-amber-600 dark:text-amber-400 truncate pl-1 font-sans font-semibold';
+                    }
+                    if (ref.subInfo.textContent !== subText) ref.subInfo.textContent = subText;
+                    if (ref.subInfo.className !== subClass) ref.subInfo.className = subClass;
                 }
             }
 
-            function renderTimeline(now, evaluatedMarkets) {
-                const nowParts = getZonedParts(now, selectedTimeZone);
-                const nowPct = ((nowParts.totalMinutes + nowParts.second / 60) / 1440) * 100;
+            function renderTimeline(now, viewerParts, evaluatedMarkets) {
+                const nowPct = ((viewerParts.totalMinutes + viewerParts.second / 60) / 1440) * 100;
                 timelineNowLineEl.style.left = `${Math.min(100, Math.max(0, nowPct)).toFixed(2)}%`;
 
                 let html = '';
                 for (const item of evaluatedMarkets) {
-                    const { market, status, offsetDiff } = item;
+                    const { market, status, isHoliday, isEarlyClose, dayNote, effectiveCloseMin, effectivePostMin, effectiveLunchStartMin, effectiveLunchEndMin, offsetDiff, convertedOpen, convertedClose } = item;
                     const isActive = status === 'OPEN';
                     const isHighlighted = highlightedMarketId === market.id;
 
-                    const regularSegments = [];
-                    if (market.lunchStart !== undefined) {
-                        regularSegments.push(...normalizeSegments(market.open + offsetDiff, market.lunchStart + offsetDiff));
-                        regularSegments.push(...normalizeSegments(market.lunchEnd + offsetDiff, market.close + offsetDiff));
-                    } else {
-                        regularSegments.push(...normalizeSegments(market.open + offsetDiff, market.close + offsetDiff));
-                    }
-
-                    const extSegments = [];
-                    if (market.preOpen !== undefined) {
-                        extSegments.push(...normalizeSegments(market.preOpen + offsetDiff, market.open + offsetDiff));
-                    }
-                    if (market.postClose !== undefined) {
-                        extSegments.push(...normalizeSegments(market.close + offsetDiff, market.postClose + offsetDiff));
-                    }
+                    const rowTooltip = isHoliday
+                        ? `${market.name}: Festivo (${dayNote})`
+                        : (isEarlyClose
+                            ? `${market.name}: Media jornada ${convertedOpen}–${convertedClose} (${dayNote})`
+                            : `${market.name}: ${convertedOpen}–${convertedClose}`);
 
                     let barsHtml = '';
-                    for (const [s, e] of extSegments) {
-                        const left = (s / 1440) * 100;
-                        const width = ((e - s) / 1440) * 100;
-                        barsHtml += `<div class="absolute top-0 bottom-0 bg-blue-500/35 dark:bg-blue-400/35 rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
-                    }
+                    if (isHoliday) {
+                        barsHtml = `<div class="absolute inset-0 holiday-stripe"></div>`;
+                    } else {
+                        // Si hay cierre anticipado, dibuja un contorno tenue del tramo recortado para verlo de un vistazo
+                        if (isEarlyClose && effectiveCloseMin < market.close) {
+                            const cutSegments = normalizeSegments(effectiveCloseMin + offsetDiff, market.close + offsetDiff);
+                            for (const [s, e] of cutSegments) {
+                                const left = (s / 1440) * 100;
+                                const width = ((e - s) / 1440) * 100;
+                                barsHtml += `<div class="absolute top-0 bottom-0 border border-dashed border-amber-500/45 bg-amber-500/10 rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                            }
+                        }
 
-                    const regColor = isActive
-                        ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.45)]'
-                        : 'bg-emerald-500/40 dark:bg-emerald-500/35';
+                        const regularSegments = [];
+                        if (effectiveLunchStartMin !== null && effectiveLunchEndMin !== null) {
+                            regularSegments.push(...normalizeSegments(market.open + offsetDiff, effectiveLunchStartMin + offsetDiff));
+                            regularSegments.push(...normalizeSegments(effectiveLunchEndMin + offsetDiff, effectiveCloseMin + offsetDiff));
+                        } else {
+                            regularSegments.push(...normalizeSegments(market.open + offsetDiff, effectiveCloseMin + offsetDiff));
+                        }
 
-                    for (const [s, e] of regularSegments) {
-                        const left = (s / 1440) * 100;
-                        const width = ((e - s) / 1440) * 100;
-                        barsHtml += `<div class="absolute top-0 bottom-0 ${regColor} rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                        const extSegments = [];
+                        if (market.preOpen !== undefined) {
+                            extSegments.push(...normalizeSegments(market.preOpen + offsetDiff, market.open + offsetDiff));
+                        }
+                        if (effectivePostMin !== null) {
+                            extSegments.push(...normalizeSegments(effectiveCloseMin + offsetDiff, effectivePostMin + offsetDiff));
+                        }
+
+                        for (const [s, e] of extSegments) {
+                            const left = (s / 1440) * 100;
+                            const width = ((e - s) / 1440) * 100;
+                            barsHtml += `<div class="absolute top-0 bottom-0 bg-blue-500/35 dark:bg-blue-400/35 rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                        }
+
+                        const regColor = isActive
+                            ? (isEarlyClose ? 'bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.45)]' : 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.45)]')
+                            : (isEarlyClose ? 'bg-amber-500/55 dark:bg-amber-500/50' : 'bg-emerald-500/40 dark:bg-emerald-500/35');
+
+                        for (const [s, e] of regularSegments) {
+                            const left = (s / 1440) * 100;
+                            const width = ((e - s) / 1440) * 100;
+                            barsHtml += `<div class="absolute top-0 bottom-0 ${regColor} rounded-[2px]" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></div>`;
+                        }
                     }
 
                     html += `
-                        <div data-market-id="${market.id}" class="timeline-row cursor-pointer grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center h-[15px] sm:h-[17px] rounded-md transition ${isHighlighted ? 'bg-blue-500/10 ring-1 ring-blue-500/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                        <div data-market-id="${market.id}" title="${escapeHtml(rowTooltip)}" class="timeline-row cursor-pointer grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center h-[15px] sm:h-[17px] rounded-md transition ${isHighlighted ? 'bg-blue-500/10 ring-1 ring-blue-500/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
                             <div class="flex items-center gap-1 pr-1 pl-0.5 truncate">
                                 <span class="text-[10px] leading-none shrink-0">${market.flag}</span>
-                                <span class="text-[9px] sm:hidden font-mono font-bold ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${market.short}</span>
-                                <span class="hidden sm:inline text-[10px] truncate ${isActive ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400'}">${market.name}</span>
+                                <span class="text-[9px] sm:hidden font-mono font-bold ${isActive ? 'text-slate-900 dark:text-white' : (isHoliday ? 'text-violet-500 dark:text-violet-400' : 'text-slate-500 dark:text-slate-400')}">${market.short}</span>
+                                <span class="hidden sm:inline text-[10px] truncate ${isActive ? 'text-slate-900 dark:text-white font-semibold' : (isHoliday ? 'text-violet-500 dark:text-violet-400 font-medium' : 'text-slate-500 dark:text-slate-400')}">${market.name}</span>
                             </div>
-                            <div class="timeline-track relative h-[10px] sm:h-[12px] bg-slate-100 dark:bg-slate-800/80 rounded-[3px] overflow-hidden">
+                            <div class="timeline-track timeline-grid-guides relative h-[10px] sm:h-[12px] bg-slate-100 dark:bg-slate-800/80 rounded-[3px] overflow-hidden">
                                 ${barsHtml}
                             </div>
                         </div>
@@ -1143,13 +1918,13 @@
             function renderUpcomingMilestones(evaluatedMarkets) {
                 const visibleContainer = window.innerWidth >= 1024 ? upcomingMilestonesEl : mobileMilestonesEl;
                 const availH = visibleContainer ? visibleContainer.clientHeight : 160;
-                const maxItems = Math.max(3, Math.min(6, Math.floor((availH > 40 ? availH : 160) / 36)));
+                const maxItems = Math.max(3, Math.min(6, Math.floor((availH > 40 ? availH : 160) / 38)));
 
                 const sorted = [...evaluatedMarkets]
                     .sort((a, b) => a.secondsToNext - b.secondsToNext)
                     .slice(0, maxItems);
 
-                const layoutKey = `${maxItems}|` + sorted.map(it => `${it.market.id}:${it.nextAction}:${it.convertedOpen}`).join('|');
+                const layoutKey = `${maxItems}|` + sorted.map(it => `${it.market.id}:${it.nextAction}:${it.convertedOpen}:${it.convertedClose}:${it.isHoliday}:${it.isEarlyClose}:${highlightedMarketId === it.market.id}`).join('|');
                 if (layoutKey === lastMilestonesLayoutKey) {
                     for (const container of [upcomingMilestonesEl, mobileMilestonesEl]) {
                         for (const item of sorted) {
@@ -1165,12 +1940,19 @@
                 let html = '';
                 for (const item of sorted) {
                     const isClosing = item.status === 'OPEN';
+                    const isHighlighted = highlightedMarketId === item.market.id;
                     const badgeColor = isClosing
                         ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20'
-                        : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+                        : (item.isHoliday
+                            ? 'text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20'
+                            : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20');
+
+                    const subSchedule = item.isHoliday
+                        ? `Festivo · ${item.dayNote}`
+                        : (item.isEarlyClose ? `${item.convertedOpen}–${item.convertedClose} (½ jor.)` : `${item.convertedOpen}–${item.convertedClose}`);
 
                     html += `
-                        <div data-market-id="${item.market.id}" class="milestone-row cursor-pointer flex-1 min-h-0 flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 dark:bg-slate-900/85 border border-slate-100 dark:border-slate-800/90 hover:border-blue-500/40 transition">
+                        <div data-market-id="${item.market.id}" class="milestone-row cursor-pointer flex-1 min-h-0 max-h-[46px] flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50/90 dark:bg-slate-900/80 border ${isHighlighted ? 'border-blue-500/70 bg-blue-500/5' : 'border-slate-100 dark:border-slate-800/90 hover:border-blue-500/40'} transition">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-sm leading-none shrink-0">${item.market.flag}</span>
                                 <div class="min-w-0">
@@ -1178,7 +1960,7 @@
                                         <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">${item.market.name}</span>
                                         <span class="text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none shrink-0 ${badgeColor}">${item.nextAction}</span>
                                     </div>
-                                    <div class="text-[9px] text-slate-400 font-mono tnum leading-tight">${item.convertedOpen}–${item.convertedClose}</div>
+                                    <div class="text-[9px] text-slate-400 font-mono tnum leading-tight truncate">${escapeHtml(subSchedule)}</div>
                                 </div>
                             </div>
                             <div data-ms-cd="${item.market.id}" class="font-mono tnum text-[11px] font-bold text-slate-800 dark:text-slate-100 pl-2 shrink-0">
@@ -1192,14 +1974,37 @@
                 mobileMilestonesEl.innerHTML = html;
             }
 
-            function renderMacroEvents(now) {
+            let lastMappedEvents = [];
+
+            function sanitizeHttpUrl(rawUrl) {
+                if (!rawUrl || typeof rawUrl !== 'string') return '';
+                try {
+                    const u = new URL(rawUrl.trim());
+                    if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+                } catch (e) {}
+                return '';
+            }
+
+            function renderMacroEvents(now, viewerParts, evaluatedMarkets) {
                 const offsetFromUTC = getOffsetDiffMinutes(now, 'UTC', selectedTimeZone);
-                const nowParts = getZonedParts(now, selectedTimeZone);
+                const nowParts = viewerParts || getZonedParts(now, selectedTimeZone);
                 const nowMins = nowParts.totalMinutes;
                 const isWeekend = nowParts.weekday === 0 || nowParts.weekday === 6;
 
+                const westMarkets = (evaluatedMarkets || []).filter(m => m.market.id === 'nyse' || m.market.id === 'lse' || m.market.id === 'eu');
+                const isGlobalHoliday = !isWeekend && westMarkets.length === 3 && westMarkets.every(m => m.isHoliday);
+                const isReferenceOnly = isWeekend || isGlobalHoliday;
+
                 if (weekendAgendaPill) {
-                    weekendAgendaPill.classList.toggle('hidden', !isWeekend);
+                    if (isWeekend) {
+                        weekendAgendaPill.textContent = 'Ref. finde';
+                        weekendAgendaPill.classList.remove('hidden');
+                    } else if (isGlobalHoliday) {
+                        weekendAgendaPill.textContent = 'Ref. festivo';
+                        weekendAgendaPill.classList.remove('hidden');
+                    } else {
+                        weekendAgendaPill.classList.add('hidden');
+                    }
                 }
 
                 const mapped = macroEvents
@@ -1207,11 +2012,12 @@
                     .map(ev => {
                         const localMins = ((Math.round(ev.utcMins + offsetFromUTC) % 1440) + 1440) % 1440;
                         const diff = localMins - nowMins;
-                        const isPast = !isWeekend && diff < -5;
+                        const isPast = !isReferenceOnly && diff < -5;
                         return Object.assign({}, ev, {
                             localMins,
                             diff,
                             isPast,
+                            isReferenceOnly,
                             timeStr: minsToHHMM(localMins)
                         });
                     })
@@ -1220,8 +2026,11 @@
                         return a.localMins - b.localMins;
                     });
 
+                lastMappedEvents = mapped;
+
                 const availH = eventsListEl ? eventsListEl.clientHeight : 140;
-                const rowsPerPage = Math.max(2, Math.min(7, Math.floor((availH > 36 ? availH : 140) / 30)));
+                const safeH = availH > 36 ? availH : 140;
+                const rowsPerPage = Math.max(2, Math.min(8, Math.floor(safeH / 32)));
                 const totalPages = Math.max(1, Math.ceil(mapped.length / rowsPerPage));
 
                 if (currentEventsPage >= totalPages) currentEventsPage = totalPages - 1;
@@ -1245,29 +2054,38 @@
                     return;
                 }
 
+                // Altura uniforme por fila (evita que páginas parciales se estiren de forma desigual)
+                const rowHeightPx = Math.min(40, Math.max(28, Math.floor(safeH / rowsPerPage)));
+
                 let html = '';
                 for (const ev of slice) {
-                    const isSoon = !isWeekend && !ev.isPast && ev.diff <= 45 && ev.diff >= -5;
+                    const isSoon = !isReferenceOnly && !ev.isPast && ev.diff <= 45 && ev.diff >= -5;
                     const impactBars = ev.impact === 'HIGH'
-                        ? `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Alto"><span class="w-[2.5px] h-1.5 rounded-xs bg-rose-500"></span><span class="w-[2.5px] h-2 rounded-xs bg-rose-500"></span><span class="w-[2.5px] h-2.5 rounded-xs bg-rose-500"></span></span>`
-                        : `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Medio"><span class="w-[2.5px] h-1.5 rounded-xs bg-amber-500"></span><span class="w-[2.5px] h-2 rounded-xs bg-amber-500"></span><span class="w-[2.5px] h-2.5 rounded-xs bg-slate-200 dark:bg-slate-700"></span></span>`;
+                        ? `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Alto"><span class="w-[2.5px] h-1.5 rounded-[1px] bg-rose-500"></span><span class="w-[2.5px] h-2 rounded-[1px] bg-rose-500"></span><span class="w-[2.5px] h-2.5 rounded-[1px] bg-rose-500"></span></span>`
+                        : `<span class="inline-flex items-end gap-[1.5px] h-2.5 shrink-0" title="Impacto Medio"><span class="w-[2.5px] h-1.5 rounded-[1px] bg-amber-500"></span><span class="w-[2.5px] h-2 rounded-[1px] bg-amber-500"></span><span class="w-[2.5px] h-2.5 rounded-[1px] bg-slate-200 dark:bg-slate-700"></span></span>`;
+
+                    const customTag = ev.custom
+                        ? `<span class="hidden sm:inline text-[8px] font-semibold uppercase px-1 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 leading-none shrink-0">Propio</span>`
+                        : '';
 
                     const deleteBtn = ev.custom
-                        ? `<button type="button" data-delete-ev="${ev.id}" aria-label="Eliminar evento" class="text-slate-400 hover:text-rose-500 text-xs leading-none px-0.5">&times;</button>`
+                        ? `<button type="button" data-delete-ev="${ev.id}" aria-label="Eliminar evento" class="text-slate-400 hover:text-rose-500 text-xs leading-none px-0.5 cursor-pointer">&times;</button>`
                         : '';
 
                     html += `
-                        <div class="flex-1 min-h-0 flex items-center justify-between gap-2 py-1 ${ev.isPast ? 'opacity-45' : ''} ${isSoon ? 'bg-blue-500/10 -mx-1.5 px-1.5 rounded-lg' : ''}">
+                        <div data-event-id="${ev.id}" role="button" tabindex="0" title="Ver resultado final y noticia extendida" style="height:${rowHeightPx}px" class="event-row group cursor-pointer shrink-0 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 -mx-1.5 px-1.5 rounded-lg transition ${ev.isPast ? 'opacity-55 hover:opacity-100' : ''} ${isSoon ? 'bg-blue-500/10' : ''}">
                             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                 <span class="font-mono tnum text-[10px] sm:text-[11px] font-bold w-9 shrink-0 ${isSoon ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300'}">${ev.timeStr}</span>
                                 <span class="text-xs shrink-0 leading-none" title="${escapeHtml(ev.ccy)}">${FLAGS_BY_CCY[ev.ccy] || '🌐'}</span>
-                                <span class="text-[11px] font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(ev.title)}</span>
+                                <span class="text-[11px] font-medium text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate transition">${escapeHtml(ev.title)}</span>
+                                ${customTag}
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                 <span class="font-mono tnum text-[10px] text-slate-500 dark:text-slate-400">
                                     <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(ev.forecast || '—')}</strong><span class="hidden sm:inline"> / ${escapeHtml(ev.prev || '—')}</span>
                                 </span>
                                 ${impactBars}
+                                <span class="text-[10px] text-slate-400 group-hover:text-blue-500 transition leading-none" aria-hidden="true">&#8599;</span>
                                 ${deleteBtn}
                             </div>
                         </div>
@@ -1281,21 +2099,24 @@
             // 7. BUCLE PRINCIPAL DE ACTUALIZACIÓN
             // =========================================================================
             let lastMinuteStamp = -1;
+            let lastEvaluatedMarkets = [];
 
             function tick(forceFull) {
                 try {
                     const now = new Date();
-                    const evaluated = MARKETS.map(m => evaluateMarket(m, now));
+                    const viewerParts = getZonedParts(now, selectedTimeZone);
+                    const evaluated = MARKETS.map(m => evaluateMarket(m, now, viewerParts));
+                    lastEvaluatedMarkets = evaluated;
 
-                    renderHeader(now, evaluated);
+                    renderHeader(now, viewerParts, evaluated);
                     renderMarketCards(evaluated);
                     renderUpcomingMilestones(evaluated);
 
                     const minuteStamp = Math.floor(now.getTime() / 60000);
                     if (forceFull || minuteStamp !== lastMinuteStamp) {
                         lastMinuteStamp = minuteStamp;
-                        renderTimeline(now, evaluated);
-                        renderMacroEvents(now);
+                        renderTimeline(now, viewerParts, evaluated);
+                        renderMacroEvents(now, viewerParts, evaluated);
                     }
                 } catch (err) {
                     // Evitar que un error transitorio detenga el reloj en vivo
@@ -1303,7 +2124,7 @@
             }
 
             // =========================================================================
-            // 8. INTERACCIONES DE USUARIO (ZONA, TEMA, RESALTADO, PESTAÑAS, MODAL)
+            // 8. INTERACCIONES DE USUARIO (ZONA, TEMA, RESALTADO, PESTAÑAS, MODALES)
             // =========================================================================
             tzSelectEl.addEventListener('change', function () {
                 tzPreference = tzSelectEl.value;
@@ -1323,6 +2144,7 @@
             // Resaltar bolsa sincronizando tarjetas, mapa 24h e hitos
             function toggleMarketHighlight(marketId) {
                 highlightedMarketId = highlightedMarketId === marketId ? null : marketId;
+                lastMilestonesLayoutKey = '';
                 tick(true);
             }
 
@@ -1385,7 +2207,8 @@
                             ? 'impact-filter-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition'
                             : 'impact-filter-btn px-1.5 py-0.5 rounded-md text-slate-500 dark:text-slate-400 transition';
                     });
-                    renderMacroEvents(new Date());
+                    const now = new Date();
+                    renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
                 });
             });
 
@@ -1393,12 +2216,14 @@
             pagerPrevBtn.addEventListener('click', function () {
                 if (currentEventsPage > 0) {
                     currentEventsPage--;
-                    renderMacroEvents(new Date());
+                    const now = new Date();
+                    renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
                 }
             });
             pagerNextBtn.addEventListener('click', function () {
                 currentEventsPage++;
-                renderMacroEvents(new Date());
+                const now = new Date();
+                renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
             });
 
             // Modal de nuevo evento personalizado
@@ -1427,6 +2252,8 @@
                 const forecast = document.getElementById('new-ev-forecast').value.trim() || '—';
                 const prev = document.getElementById('new-ev-prev').value.trim() || '—';
                 const impact = document.getElementById('new-ev-impact').value;
+                const rawCustomUrl = document.getElementById('new-ev-url').value.trim();
+                const safeCustomUrl = sanitizeHttpUrl(rawCustomUrl);
 
                 if (!timeVal || !title) return;
                 const parts = timeVal.split(':');
@@ -1443,6 +2270,9 @@
                     forecast,
                     prev,
                     impact,
+                    resultUrl: safeCustomUrl || '',
+                    newsQuery: `${title} ${ccy} bolsa mercado resultado`,
+                    summary: 'Evento personalizado guardado en tu agenda local. Pulsa abajo para consultar resultados o noticias en tiempo real.',
                     custom: true
                 };
 
@@ -1452,18 +2282,261 @@
                 document.getElementById('new-ev-time').value = '14:30';
                 eventModal.classList.add('hidden');
                 currentEventsPage = 0;
-                renderMacroEvents(now);
+                renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
             });
 
-            // Eliminar eventos personalizados
+            // Abrir detalle / enlaces de evento o eliminar eventos personalizados
+            const eventDetailModal = document.getElementById('event-detail-modal');
+            const closeEventDetailBtn = document.getElementById('close-event-detail');
+
+            function openEventDetail(eventId) {
+                const ev = lastMappedEvents.find(item => item.id === eventId) || macroEvents.find(item => item.id === eventId);
+                if (!ev || !eventDetailModal) return;
+
+                document.getElementById('ev-detail-flag').textContent = FLAGS_BY_CCY[ev.ccy] || '🌐';
+                document.getElementById('ev-detail-ccy').textContent = ev.ccy;
+                document.getElementById('ev-detail-title').textContent = ev.title;
+                document.getElementById('ev-detail-time').textContent = ev.timeStr || minsToHHMM(ev.utcMins);
+                document.getElementById('ev-detail-forecast').textContent = ev.forecast || '—';
+                document.getElementById('ev-detail-prev').textContent = ev.prev || '—';
+
+                const impactEl = document.getElementById('ev-detail-impact');
+                if (ev.impact === 'HIGH') {
+                    impactEl.textContent = 'Impacto Alto';
+                    impactEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25';
+                } else {
+                    impactEl.textContent = 'Impacto Medio';
+                    impactEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25';
+                }
+
+                const statusEl = document.getElementById('ev-detail-status');
+                if (ev.isReferenceOnly) {
+                    statusEl.textContent = 'Ref. próxima sesión';
+                } else if (ev.isPast) {
+                    statusEl.textContent = 'Publicado hoy';
+                } else if (ev.diff !== undefined && ev.diff <= 45) {
+                    statusEl.textContent = 'Inminente';
+                } else {
+                    statusEl.textContent = 'Programado';
+                }
+
+                document.getElementById('ev-detail-summary').textContent =
+                    ev.summary || 'Indicador macroeconómico relevante para la volatilidad intradía y las expectativas de mercado.';
+
+                const safeDirectUrl = sanitizeHttpUrl(ev.resultUrl);
+                const freshNewsQuery = encodeURIComponent(`${ev.newsQuery || `${ev.title} ${ev.ccy} resultado mercado`} when:14d`);
+                const newsUrl = `https://news.google.com/search?q=${freshNewsQuery}&hl=es&gl=ES&ceid=ES:es`;
+                const fallbackResultUrl = `https://www.google.com/search?q=${encodeURIComponent(`${ev.title} ${ev.ccy} dato final resultado`)}`;
+
+                const resultLink = document.getElementById('ev-detail-result-link');
+                const resultLabel = document.getElementById('ev-detail-result-label');
+                resultLink.href = safeDirectUrl || fallbackResultUrl;
+                resultLabel.textContent = safeDirectUrl
+                    ? (ev.custom ? 'Abrir enlace del evento' : 'Ver resultado final y gráfico en vivo')
+                    : 'Buscar dato final y resultado oficial';
+
+                document.getElementById('ev-detail-news-link').href = newsUrl;
+                eventDetailModal.classList.remove('hidden');
+            }
+
+            if (closeEventDetailBtn) {
+                closeEventDetailBtn.addEventListener('click', function () {
+                    eventDetailModal.classList.add('hidden');
+                });
+            }
+            if (eventDetailModal) {
+                eventDetailModal.addEventListener('click', function (e) {
+                    if (e.target === eventDetailModal) eventDetailModal.classList.add('hidden');
+                });
+            }
+
             eventsListEl.addEventListener('click', function (e) {
                 const delBtn = e.target.closest('[data-delete-ev]');
-                if (!delBtn) return;
-                e.stopPropagation();
-                const id = Number(delBtn.dataset.deleteEv);
-                macroEvents = macroEvents.filter(ev => ev.id !== id);
-                saveState({ customEvents: macroEvents.filter(ev => ev.custom) });
-                renderMacroEvents(new Date());
+                if (delBtn) {
+                    e.stopPropagation();
+                    const id = Number(delBtn.dataset.deleteEv);
+                    macroEvents = macroEvents.filter(ev => ev.id !== id);
+                    saveState({ customEvents: macroEvents.filter(ev => ev.custom) });
+                    const now = new Date();
+                    renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
+                    return;
+                }
+                const row = e.target.closest('[data-event-id]');
+                if (row) {
+                    openEventDetail(Number(row.dataset.eventId));
+                }
+            });
+
+            eventsListEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const row = e.target.closest('[data-event-id]');
+                    if (row) {
+                        e.preventDefault();
+                        openEventDetail(Number(row.dataset.eventId));
+                    }
+                }
+            });
+
+            // Modal de Calendario de Festivos y Horarios Especiales (con pestañas Hoy / Próximos)
+            const holidaysModal = document.getElementById('holidays-modal');
+            const holidaysModalList = document.getElementById('holidays-modal-list');
+            const openHolidaysBtn = document.getElementById('open-holidays-modal');
+            const closeHolidaysBtn = document.getElementById('close-holidays-modal');
+
+            function formatShortUtcDate(year, month, day) {
+                try {
+                    return new Intl.DateTimeFormat('es-ES', {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                        timeZone: 'UTC'
+                    }).format(new Date(Date.UTC(year, month - 1, day))).replace(/\./g, '');
+                } catch (e) {
+                    return `${pad2(day)}/${pad2(month)}`;
+                }
+            }
+
+            function renderHolidaysModalContent() {
+                if (!holidaysModalList) return;
+                const now = new Date();
+                const viewerParts = getZonedParts(now, selectedTimeZone);
+                const evaluated = MARKETS.map(m => evaluateMarket(m, now, viewerParts));
+
+                if (activeHolidaysTab === 'today') {
+                    let html = '';
+                    for (const item of evaluated) {
+                        const upcoming = findNextUpcomingSpecialDay(item.market.id, item.nowParts, 120);
+                        const localDateLabel = formatShortUtcDate(item.nowParts.year, item.nowParts.month, item.nowParts.day);
+
+                        let todayBadge = '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">Horario normal</span>';
+                        if (item.isHoliday) {
+                            todayBadge = `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/25">Festivo · ${escapeHtml(item.dayNote)}</span>`;
+                        } else if (item.isEarlyClose) {
+                            todayBadge = `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">½ jor. (${item.convertedClose}) · ${escapeHtml(item.dayNote)}</span>`;
+                        } else if (item.nowParts.weekday === 0 || item.nowParts.weekday === 6) {
+                            todayBadge = '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Fin de semana</span>';
+                        }
+
+                        let nextSpecialText = 'Sin festivos próximos (120d)';
+                        if (upcoming) {
+                            const fmtDate = formatShortUtcDate(upcoming.year, upcoming.month, upcoming.day);
+                            const prefix = upcoming.daysAway === 0 ? 'Hoy' : (upcoming.daysAway === 1 ? 'Mañana' : fmtDate);
+                            const kind = upcoming.type === 'HOLIDAY' ? 'Cerrado' : `Cierre ${minsToHHMM(upcoming.close)} local`;
+                            nextSpecialText = `Próx.: ${prefix} · ${upcoming.name} (${kind})`;
+                        }
+
+                        html += `
+                            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-sm leading-none">${item.market.flag}</span>
+                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${item.market.name}</span>
+                                        <span class="text-[9px] font-mono text-slate-400 capitalize shrink-0">${escapeHtml(localDateLabel)}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(nextSpecialText)}</div>
+                                </div>
+                                <div class="shrink-0 text-right">${todayBadge}</div>
+                            </div>
+                        `;
+                    }
+                    holidaysModalList.innerHTML = html;
+                } else {
+                    // Próximos cierres y medias jornadas ordenados cronológicamente (próximos 90 días)
+                    const upcomingItems = [];
+                    for (const item of evaluated) {
+                        for (let dOffset = 0; dOffset <= 90; dOffset++) {
+                            const d = addUtcDays(item.nowParts.year, item.nowParts.month, item.nowParts.day, dOffset);
+                            const sched = getMarketDaySchedule(item.market.id, d.year, d.month, d.day);
+                            if (sched.type === 'HOLIDAY' || sched.type === 'EARLY_CLOSE') {
+                                upcomingItems.push({
+                                    sortKey: `${d.year}-${pad2(d.month)}-${pad2(d.day)}`,
+                                    daysAway: dOffset,
+                                    year: d.year,
+                                    month: d.month,
+                                    day: d.day,
+                                    market: item.market,
+                                    type: sched.type,
+                                    name: sched.name,
+                                    close: sched.close || null
+                                });
+                            }
+                        }
+                    }
+                    upcomingItems.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+                    const shown = upcomingItems.slice(0, 18);
+
+                    if (shown.length === 0) {
+                        holidaysModalList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Sin cierres especiales en los próximos 90 días.</div>`;
+                        return;
+                    }
+
+                    let html = '';
+                    for (const it of shown) {
+                        const dateStr = formatShortUtcDate(it.year, it.month, it.day);
+                        const dayTag = it.daysAway === 0 ? 'Hoy' : (it.daysAway === 1 ? 'Mañana' : dateStr);
+                        const pill = it.type === 'HOLIDAY'
+                            ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/25 shrink-0">Cerrado</span>`
+                            : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0">½ jor. ${minsToHHMM(it.close)}</span>`;
+
+                        html += `
+                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-mono tnum text-[10px] font-bold text-slate-600 dark:text-slate-300 capitalize w-16 shrink-0">${escapeHtml(dayTag)}</span>
+                                    <span class="text-xs leading-none shrink-0">${it.market.flag}</span>
+                                    <div class="min-w-0">
+                                        <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100">${it.market.short}</span>
+                                        <span class="text-[10px] text-slate-500 dark:text-slate-400"> · ${escapeHtml(it.name)}</span>
+                                    </div>
+                                </div>
+                                ${pill}
+                            </div>
+                        `;
+                    }
+                    holidaysModalList.innerHTML = html;
+                }
+            }
+
+            function openHolidaysModal() {
+                if (!holidaysModal) return;
+                renderHolidaysModalContent();
+                holidaysModal.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.hol-tab-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    activeHolidaysTab = btn.dataset.holTab;
+                    document.querySelectorAll('.hol-tab-btn').forEach(function (b) {
+                        const isActive = b.dataset.holTab === activeHolidaysTab;
+                        b.className = isActive
+                            ? 'hol-tab-btn px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer'
+                            : 'hol-tab-btn px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition cursor-pointer';
+                    });
+                    renderHolidaysModalContent();
+                });
+            });
+
+            if (openHolidaysBtn) openHolidaysBtn.addEventListener('click', openHolidaysModal);
+            if (holidayPill) holidayPill.addEventListener('click', openHolidaysModal);
+            if (closeHolidaysBtn) {
+                closeHolidaysBtn.addEventListener('click', function () {
+                    holidaysModal.classList.add('hidden');
+                });
+            }
+            if (holidaysModal) {
+                holidaysModal.addEventListener('click', function (e) {
+                    if (e.target === holidaysModal) holidaysModal.classList.add('hidden');
+                });
+            }
+
+            // Cerrar cualquier modal abierto con la tecla Escape
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    eventModal.classList.add('hidden');
+                    if (eventDetailModal) eventDetailModal.classList.add('hidden');
+                    if (holidaysModal) holidaysModal.classList.add('hidden');
+                    const instModal = document.getElementById('install-modal');
+                    if (instModal) instModal.classList.add('hidden');
+                }
             });
 
             // =========================================================================
@@ -1483,7 +2556,7 @@
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
                 let deferredPrompt = null;
 
-                if (isStandalone && installBtn) {
+                if ((isStandalone || IS_WIDGET_PARAM) && installBtn) {
                     installBtn.classList.add('hidden');
                     return;
                 }
@@ -1518,7 +2591,7 @@
                             <p>Chrome y Safari bloquean la instalación como App desde archivos locales por seguridad.</p>
                             <ol class="list-decimal pl-4 space-y-1">
                                 <li>Renombra este archivo a <strong>index.html</strong> dentro de una carpeta.</li>
-                                <li>Súbelo gratis en 30s a <strong>Netlify Drop</strong> o <strong>GitHub Pages</strong> (<code>https://</code>).</li>
+                                <li>Súbelo gratis en 30s a <strong>GitHub Pages</strong> o <strong>Netlify Drop</strong> (<code>https://</code>).</li>
                                 <li>Abre tu enlace en el móvil y pulsa <strong>Añadir a pantalla de inicio</strong>.</li>
                             </ol>
                         `;
