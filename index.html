@@ -442,6 +442,8 @@
         .mt {
             --mt-card: #fff;
             --mt-soft: #f1f5f9;
+            --mt-inset: #f8fafc;
+            --mt-track: #e9eef5;
             --mt-line: #e2e8f0;
             --mt-hair: #eef2f7;
             --mt-text: #0f172a;
@@ -458,6 +460,8 @@
         html.dark .mt {
             --mt-card: transparent;
             --mt-soft: #0f172a;
+            --mt-inset: rgba(15, 23, 42, 0.9);
+            --mt-track: rgba(30, 41, 59, 0.9);
             --mt-line: #1e293b;
             --mt-hair: rgba(30, 41, 59, 0.75);
             --mt-text: #f1f5f9;
@@ -523,27 +527,27 @@
         #mt-search { flex: 1; min-width: 0; height: 1.75rem; padding: 0 0.5rem; font-size: 12px; border-radius: 0.5rem; border: 1px solid var(--mt-line); background: var(--mt-soft); color: var(--mt-text); outline: none; }
         #mt-search:focus { border-color: #3b82f6; }
 
-        /* Proporción de activos que bajan / suben */
-        #mt-breadth { flex-shrink: 0; height: 3px; border-radius: 9px; overflow: hidden; background: var(--mt-line); display: flex; margin: 0 0.25rem; }
-        #mt-breadth i { display: block; height: 100%; transition: width 0.3s; }
+        /* Proporción de activos que bajan / suben y variación media */
+        #mt-breadth { flex: 0 0 auto; display: flex; align-items: center; gap: 0.375rem; padding: 0 0.25rem; font-size: 10px; line-height: 1.2; color: var(--mt-muted); white-space: nowrap; }
+        #mt-breadth .mt-split { flex: 1; min-width: 0; height: 4px; border-radius: 9px; overflow: hidden; background: var(--mt-track); display: flex; gap: 2px; }
+        #mt-breadth i { display: block; height: 100%; border-radius: 9px; transition: width 0.3s; }
         #mt-breadth i:first-child { background: #f43f5e; }
         #mt-breadth i:last-child { background: #10b981; }
 
         #mt-board { flex: 1 1 0%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: inherit; }
         .mt-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-        .mt-col > h2 { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0.375rem 0.5rem; margin: 0; border-bottom: 1px solid var(--mt-hair); font-size: 11px; font-weight: 700; white-space: nowrap; }
-        .mt-col > h2 small { font-size: 9px; font-weight: 500; color: var(--mt-muted); }
+        .mt-col > h2 { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0.375rem 0.5rem; margin: 0; border-bottom: 1px solid var(--mt-hair); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        .mt-col > h2 small { font-size: 9px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mt-muted); }
         .mt-list { flex: 1 1 0%; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
         .mt-list::-webkit-scrollbar { display: none; }
-        .mt-item { position: relative; width: 100%; min-height: 38px; padding: 4px 7px 6px; display: block; text-align: left; border-bottom: 1px solid var(--mt-hair); overflow: hidden; }
-        .mt-item:hover { background: var(--mt-soft); }
-        .mt-item > * { position: relative; }
-        .mt-item .mt-heat { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 0 6px 6px 0; }
-        .mt-heat.u { background: var(--mt-up-bg); }
-        .mt-heat.d { background: var(--mt-down-bg); }
-        .mt-item .mt-range { position: absolute; left: 0; bottom: 0; height: 1.5px; background: #94a3b8; opacity: 0.35; }
-        .mt-item .mt-range.lo { background: #f43f5e; opacity: 0.6; }
-        .mt-item .mt-range.hi { background: #f59e0b; opacity: 0.5; }
+        .mt-item { position: relative; width: 100%; padding: 5px 8px 6px; display: block; text-align: left; border-bottom: 1px solid var(--mt-hair); overflow: hidden; }
+        .mt-item:hover { background: var(--mt-inset); }
+        .mt-item:active { background: var(--mt-soft); }
+        .mt-item:last-child { border-bottom: 0; }
+        .mt-item .mt-track { display: block; height: 3px; margin-top: 4px; border-radius: 9px; background: var(--mt-track); overflow: hidden; }
+        .mt-track i { display: block; height: 100%; border-radius: 9px; }
+        .mt-track .u { background: #10b981; }
+        .mt-track .d { background: #f43f5e; }
         .mt-l { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
         .mt-l + .mt-l { margin-top: 1px; }
         .mt-rank { font-size: 8.5px; color: var(--mt-muted); margin-right: 4px; }
@@ -566,12 +570,14 @@
         /* Ficha del activo y fuentes de datos */
         .mt-sheet { display: flex; flex-direction: column; gap: 0.5rem; max-height: calc(100dvh - 1.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
         .mt-sheet::-webkit-scrollbar { display: none; }
-        .mt-box { border: 1px solid var(--mt-line); background: var(--mt-soft); border-radius: 0.75rem; padding: 0.5rem 0.625rem; }
+        .mt-box { border: 1px solid var(--mt-line); background: var(--mt-inset); border-radius: 0.75rem; padding: 0.5rem 0.625rem; }
         .mt-tag { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--mt-line); background: var(--mt-soft); color: var(--mt-text2); white-space: nowrap; }
         .mt-g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; text-align: center; }
         .mt-g5 button { padding: 0.25rem 0; border-radius: 0.5rem; border: 1px solid var(--mt-line); background: var(--mt-soft); font-size: 10.5px; font-weight: 700; }
-        .mt-g5 button small, .mt-g4 small { display: block; font-size: 8.5px; font-weight: 500; color: var(--mt-muted); }
-        .mt-g5 button[aria-pressed="true"] { border-color: #3b82f6; box-shadow: inset 0 0 0 1px #3b82f6; }
+        .mt-g5 button small { display: block; font-size: 9px; font-weight: 600; color: var(--mt-muted); }
+        .mt-g4 small { display: block; font-family: 'Inter', system-ui, sans-serif; font-size: 8.5px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; color: var(--mt-muted); }
+        .mt-g5 button[aria-pressed="true"] { background: var(--mt-active); border-color: #94a3b8; }
+        .mt-g5 button[aria-pressed="true"] small { color: var(--mt-text); }
         .mt-g4 { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 11px; font-weight: 700; }
         .mt-g4 > div + div { border-left: 1px solid var(--mt-line); }
         .mt-pos { position: relative; height: 5px; border-radius: 9px; background: var(--mt-line); margin-top: 0.3125rem; }
@@ -582,7 +588,7 @@
         .mt-read.disc { border-left-color: #10b981; }
         .mt-read.euph { border-left-color: #f59e0b; }
         .mt-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
-        .mt-links a { padding: 0.375rem; text-align: center; font-size: 11px; font-weight: 600; border-radius: 0.5rem; border: 1px solid var(--mt-line); background: var(--mt-soft); color: var(--mt-text); }
+        .mt-links a { padding: 0.4375rem; text-align: center; font-size: 11px; font-weight: 600; border-radius: 0.75rem; border: 1px solid var(--mt-line); background: var(--mt-soft); color: var(--mt-text); }
         .mt-links.c3 { grid-template-columns: 1fr 1fr 1fr; }
         .mt-raw summary { font-size: 10px; color: var(--mt-muted); cursor: pointer; }
         .mt-raw pre { margin: 0.25rem 0 0; font-size: 9px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mt-text2); }
@@ -593,12 +599,14 @@
         #mt-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
         @media (min-width: 640px) {
-            #mt-controls { flex-direction: row; align-items: center; }
+            #mt-controls { flex-flow: row wrap; align-items: center; padding: 0.5rem; }
             #mt-tabs { flex: 1; }
+            #mt-breadth { flex-basis: 100%; }
             .mt-row2 { flex: 1; }
             .mt-sym, .mt-pct { font-size: 13px; }
             .mt-name, .mt-price { font-size: 11px; }
-            .mt-item { padding: 5px 12px 7px; }
+            .mt-item { padding: 6px 14px 7px; }
+            .mt-col > h2 { padding: 0.5rem 0.875rem; }
             .mt-list { scrollbar-width: thin; scrollbar-color: #94a3b855 transparent; }
         }
         @media (max-width: 340px) {
@@ -854,8 +862,8 @@
                         </button>
                     </div>
                 </div>
+                <div id="mt-breadth"><span id="mt-n-down" class="mt-down"></span><span class="mt-split" role="img" aria-label="Proporción de activos que bajan y suben"><i style="width:0"></i><i style="width:0"></i></span><span id="mt-n-up" class="mt-up"></span><span id="mt-avg"></span></div>
             </div>
-            <div id="mt-breadth" role="img" aria-label="Proporción de activos que bajan y suben"><i style="width:0"></i><i style="width:0"></i></div>
             <div id="mt-board">
                 <div class="mt-col bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl card-elevated">
                     <h2><span class="mt-down">▼ Caídas</span><small id="mt-sub-down" class="mt-mono"></small></h2>
@@ -866,7 +874,7 @@
                     <div id="mt-gainers" class="mt-list"></div>
                 </div>
             </div>
-            <div id="mt-foot" class="mt-mono"><span id="mt-source"></span><span id="mt-avg"></span></div>
+            <div id="mt-foot" class="mt-mono"><span id="mt-source"></span><span id="mt-time"></span></div>
         </section>
     </div>
 
@@ -4492,13 +4500,11 @@
 
             function rowHtml(a, rank, maxAbs) {
                 const ret = a.returns[state.tf];
-                const pos = state.tf === '3y' ? a.pos3y : a.pos52w;
-                const width = Math.min(92, Math.max(5, Math.abs(ret) / maxAbs * 88));
+                const width = Math.max(2, Math.abs(ret) / maxAbs * 100);
                 return `<button type="button" class="mt-item" data-sym="${esc(a.symbol)}">
-                    <span class="mt-heat ${ret >= 0 ? 'u' : 'd'}" style="width:${width.toFixed(0)}%"></span>
-                    <span class="mt-range ${pos <= 15 ? 'lo' : pos >= 92 ? 'hi' : ''}" style="width:${pos.toFixed(0)}%"></span>
                     <span class="mt-l"><span class="mt-sym"><span class="mt-rank mt-mono">${rank}</span>${esc(a.short)}</span><span class="mt-pct mt-mono ${tone(ret)}">${fmtPct(ret)}</span></span>
                     <span class="mt-l"><span class="mt-name">${esc(a.name)}</span><span class="mt-price mt-mono">${esc(fmtPrice(a.price, a.currency))}</span></span>
+                    <span class="mt-track"><i class="${ret >= 0 ? 'u' : 'd'}" style="width:${width.toFixed(0)}%"></i></span>
                 </button>`;
             }
             function patchRow(a, up) {
@@ -4526,7 +4532,8 @@
                 $('mt-refresh-icon').classList.toggle('mt-spin', busy);
                 let last = 0;
                 cs.items.forEach(a => { last = Math.max(last, a.marketTime); });
-                $('mt-source').textContent = last ? (cs.provider || UNIVERSES[state.cat].feedLabel) + ' · ' + fmtDateTime(last) : UNIVERSES[state.cat].feedLabel;
+                $('mt-source').textContent = cs.provider;
+                $('mt-time').textContent = last ? 'Último: ' + fmtDateTime(last) : '';
             }
 
             function setList(el, html) {
@@ -4549,14 +4556,16 @@
                 const down = list.filter(a => a.returns[tf] < 0).sort((a, b) => a.returns[tf] - b.returns[tf]);
                 const up = list.filter(a => a.returns[tf] >= 0).sort((a, b) => b.returns[tf] - a.returns[tf]);
                 const label = TF_META[tf].label;
-                const sub = n => !list.length ? label : (n > TOP_N ? TOP_N + ' de ' + n : n) + ' · ' + label;
+                const sub = n => !list.length ? label : (n > TOP_N ? 'Top ' + TOP_N : n) + ' · ' + label;
                 $('mt-sub-down').textContent = sub(down.length);
                 $('mt-sub-up').textContent = sub(up.length);
-                const bars = $('mt-breadth').children;
+                const bars = document.querySelectorAll('#mt-breadth i');
+                $('mt-n-down').textContent = list.length ? down.length + ' bajan' : '';
+                $('mt-n-up').textContent = list.length ? up.length + ' suben' : '';
                 bars[0].style.width = list.length ? down.length / list.length * 100 + '%' : '0';
                 bars[1].style.width = list.length ? up.length / list.length * 100 + '%' : '0';
                 const avg = list.length ? list.reduce((s, a) => s + a.returns[tf], 0) / list.length : null;
-                $('mt-avg').innerHTML = isNum(avg) ? 'Media <b class="' + tone(avg) + '">' + fmtPct(avg) + '</b>' : '';
+                $('mt-avg').innerHTML = isNum(avg) ? '· Media <b class="mt-mono ' + tone(avg) + '">' + fmtPct(avg) + '</b>' : '';
 
                 if (!all.length) {
                     const html = cs.status === 'error'
@@ -4659,7 +4668,7 @@
                 $('mt-asset-body').innerHTML = `
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px"><b style="font-size:15px">${esc(a.short)}</b><span class="mt-tag">${esc(a.exchange)}</span>${a.short !== a.symbol ? `<span class="mt-mono mt-mut" style="font-size:10px">${esc(a.symbol)}</span>` : ''}</div>
+                            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px"><b style="font-size:15px">${esc(a.short)}</b><span class="mt-tag">${esc(a.market)}</span>${a.short !== a.symbol ? `<span class="mt-mono mt-mut" style="font-size:10px">${esc(a.symbol)}</span>` : ''}</div>
                             <div style="font-size:12px;color:var(--mt-text2)">${esc(a.name)}</div>
                             ${a.isin ? `<button type="button" data-act="isin" class="mt-mono mt-mut" style="font-size:10px">${esc(a.isin)} · copiar</button>` : ''}
                         </div>
