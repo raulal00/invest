@@ -31,35 +31,7 @@
     <!-- Tipografías limpias (Inter + JetBrains Mono para números tabulares) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        try {
-            if (window.tailwind) {
-                window.tailwind.config = {
-                    darkMode: 'class',
-                    theme: {
-                        extend: {
-                            fontFamily: {
-                                sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                                mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
-                            },
-                            colors: {
-                                surface: {
-                                    light: '#ffffff',
-                                    dark: '#0b1222'
-                                }
-                            }
-                        }
-                    }
-                };
-            }
-        } catch (e) {
-            // Respaldo seguro si Tailwind CDN tarda o no está disponible
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <style>
         /* Colores base inmediatos (evitan pantalla blanca antes de hidratar Tailwind) */
@@ -178,6 +150,126 @@
             }
         }
 
+        /* Pantallas muy bajas en vertical (ej. iPhone SE con barra de Safari): deja sitio real a la agenda */
+        @media (max-height: 610px) and (min-height: 501px) {
+            #app-header {
+                padding: 0.25rem 0.5rem !important;
+            }
+            .market-card {
+                padding: 0.1875rem 0.4375rem !important;
+                gap: 0.125rem !important;
+            }
+            .market-timebox {
+                padding: 0.0625rem 0.375rem !important;
+            }
+            .market-foot > * + * {
+                margin-top: 0.125rem !important;
+            }
+            #timeline-section {
+                padding: 0.25rem 0.5rem !important;
+            }
+            #timeline-head, #timeline-hours {
+                margin-bottom: 0 !important;
+            }
+            #timeline-rows > * + * {
+                margin-top: 0.125rem !important;
+            }
+            .timeline-row {
+                height: 10px !important;
+            }
+            .timeline-track {
+                height: 7px !important;
+            }
+            #agenda-panel {
+                padding: 0.25rem 0.5rem !important;
+            }
+            #agenda-head {
+                margin-bottom: 0.125rem !important;
+                padding-bottom: 0.1875rem !important;
+            }
+        }
+
+        /* Hitos en una sola línea cuando falta altura: caben más sin recortar */
+        @media (max-height: 700px) and (min-height: 501px) {
+            .milestone-row {
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+                border-radius: 0.5rem !important;
+            }
+            .milestone-text {
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+            }
+            #mobile-milestones-list {
+                gap: 0.125rem !important;
+            }
+        }
+
+        /* Selector de zona con flecha propia: más estrecho para que la fecha se lea entera */
+        #tz-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 1.125rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.4375rem center;
+            background-size: 8px 5px;
+        }
+
+        /* Nombres de bolsa algo más ceñidos en móvil para que no se corten */
+        @media (max-width: 639px) {
+            .market-name {
+                letter-spacing: -0.02em;
+                word-spacing: -0.04em;
+            }
+        }
+        @media (max-width: 385px) {
+            .market-name {
+                font-size: 10px !important;
+                letter-spacing: -0.03em;
+            }
+        }
+        @media (max-width: 405px) {
+            #date-icon {
+                display: none;
+            }
+        }
+        @media (max-width: 340px) {
+            #master-clock {
+                font-size: 17px !important;
+            }
+            #header-controls {
+                gap: 0.1875rem !important;
+            }
+            #header-controls button {
+                padding: 0.25rem !important;
+            }
+            #tz-select {
+                padding-left: 0.375rem !important;
+                padding-right: 1rem;
+            }
+        }
+        @media (max-width: 365px) {
+            .market-name {
+                letter-spacing: -0.045em;
+                word-spacing: -0.1em;
+            }
+        }
+
+        /* Foco visible al navegar con teclado */
+        :focus-visible {
+            outline: 2px solid rgba(59, 130, 246, 0.8);
+            outline-offset: 1px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
         /* Red de seguridad en pantallas muy bajas (ej. móvil en horizontal): evita aplastamiento */
         @media (max-height: 500px) {
             html, body {
@@ -192,6 +284,10 @@
             }
         }
     </style>
+
+    <!-- Tailwind 3.4 ya compilado (sin CDN: carga inmediata y sin depender de terceros).
+         Si añades clases nuevas de Tailwind, hay que volver a compilar este bloque. -->
+    <style id="tailwind-css">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.-left-\[2\.5px\]{left:-2.5px}.-right-0\.5{right:-.125rem}.-top-0\.5{top:-.125rem}.-top-1{top:-.25rem}.bottom-0{bottom:0}.top-0{top:0}.z-10{z-index:10}.z-50{z-index:50}.-m-1{margin:-.25rem}.-m-2{margin:-.5rem}.-mx-1\.5{margin-left:-.375rem;margin-right:-.375rem}.-my-0\.5{margin-top:-.125rem;margin-bottom:-.125rem}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-6{height:1.5rem}.h-\[10px\]{height:10px}.h-\[15px\]{height:15px}.h-full{height:100%}.max-h-\[46px\]{max-height:46px}.max-h-\[85dvh\]{max-height:85dvh}.min-h-0{min-height:0}.w-1\.5{width:.375rem}.w-16{width:4rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-\[1\.5px\]{width:1.5px}.w-\[2\.5px\]{width:2.5px}.w-full{width:100%}.min-w-0{min-width:0}.max-w-5xl{max-width:64rem}.max-w-\[110px\]{max-width:110px}.max-w-\[84px\]{max-width:84px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-\[54px_1fr\]{grid-template-columns:54px 1fr}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-start{justify-content:flex-start}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-\[1\.5px\]{gap:1.5px}.gap-\[3px\]{gap:3px}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[1px\]{border-radius:1px}.rounded-\[2px\]{border-radius:2px}.rounded-\[3px\]{border-radius:3px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/25{border-color:rgba(245,158,11,.25)}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/45{border-color:rgba(245,158,11,.45)}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.border-blue-500\/25{border-color:rgba(59,130,246,.25)}.border-blue-500\/30{border-color:rgba(59,130,246,.3)}.border-blue-500\/70{border-color:rgba(59,130,246,.7)}.border-emerald-500\/20{border-color:rgba(16,185,129,.2)}.border-emerald-500\/25{border-color:rgba(16,185,129,.25)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-emerald-500\/45{border-color:rgba(16,185,129,.45)}.border-rose-500\/20{border-color:rgba(244,63,94,.2)}.border-rose-500\/25{border-color:rgba(244,63,94,.25)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-200\/90{border-color:rgba(226,232,240,.9)}.border-violet-500\/20{border-color:rgba(139,92,246,.2)}.border-violet-500\/25{border-color:rgba(139,92,246,.25)}.border-violet-500\/30{border-color:rgba(139,92,246,.3)}.border-violet-500\/35{border-color:rgba(139,92,246,.35)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/55{background-color:rgba(245,158,11,.55)}.bg-amber-500\/80{background-color:rgba(245,158,11,.8)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.bg-blue-500\/10{background-color:rgba(59,130,246,.1)}.bg-blue-500\/35{background-color:rgba(59,130,246,.35)}.bg-blue-500\/45{background-color:rgba(59,130,246,.45)}.bg-blue-500\/5{background-color:rgba(59,130,246,.05)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/40{background-color:rgba(16,185,129,.4)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/10{background-color:rgba(244,63,94,.1)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-200\/80{background-color:rgba(226,232,240,.8)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-950\/65{background-color:rgba(2,6,23,.65)}.bg-violet-500{--tw-bg-opacity:1;background-color:rgb(139 92 246/var(--tw-bg-opacity,1))}.bg-violet-500\/10{background-color:rgba(139,92,246,.1)}.bg-violet-500\/40{background-color:rgba(139,92,246,.4)}.bg-violet-500\/60{background-color:rgba(139,92,246,.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-0\.5{padding:.125rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-\[5px\]{padding-left:5px;padding-right:5px}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1\.5{padding-bottom:.375rem}.pl-0\.5{padding-left:.125rem}.pl-1{padding-left:.25rem}.pl-2{padding-left:.5rem}.pl-4{padding-left:1rem}.pr-0\.5{padding-right:.125rem}.pr-1{padding-right:.25rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-1\.5{padding-top:.375rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace}.font-sans{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[7\.5px\]{font-size:7.5px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-violet-500{--tw-text-opacity:1;color:rgb(139 92 246/var(--tw-text-opacity,1))}.text-violet-600{--tw-text-opacity:1;color:rgb(124 58 237/var(--tw-text-opacity,1))}.text-violet-700{--tw-text-opacity:1;color:rgb(109 40 217/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-40{opacity:.4}.opacity-55{opacity:.55}.opacity-70{opacity:.7}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_6px_rgba\(16\2c 185\2c 129\2c 0\.45\)\]{--tw-shadow:0 0 6px rgba(16,185,129,.45);--tw-shadow-colored:0 0 6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_6px_rgba\(244\2c 63\2c 94\2c 0\.85\)\]{--tw-shadow:0 0 6px rgba(244,63,94,.85);--tw-shadow-colored:0 0 6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_6px_rgba\(245\2c 158\2c 11\2c 0\.45\)\]{--tw-shadow:0 0 6px rgba(245,158,11,.45);--tw-shadow-colored:0 0 6px var(--tw-shadow-color)}.shadow-\[0_0_6px_rgba\(245\2c 158\2c 11\2c 0\.45\)\],.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline{outline-style:solid}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-1,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-blue-500\/25{--tw-ring-color:rgba(59,130,246,.25)}.ring-blue-500\/40{--tw-ring-color:rgba(59,130,246,.4)}.ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255/var(--tw-ring-opacity,1))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-500{transition-duration:.5s}.duration-700{transition-duration:.7s}.selection\:bg-blue-500\/20 ::-moz-selection{background-color:rgba(59,130,246,.2)}.selection\:bg-blue-500\/20 ::selection{background-color:rgba(59,130,246,.2)}.selection\:bg-blue-500\/20::-moz-selection{background-color:rgba(59,130,246,.2)}.selection\:bg-blue-500\/20::selection{background-color:rgba(59,130,246,.2)}.hover\:border-blue-500\/40:hover{border-color:rgba(59,130,246,.4)}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-slate-200\/80:hover{background-color:rgba(226,232,240,.8)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-violet-500\/20:hover{background-color:rgba(139,92,246,.2)}.hover\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.hover\:text-rose-500:hover{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:opacity-100:hover{opacity:1}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-blue-500\/40:focus{--tw-ring-color:rgba(59,130,246,.4)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.985\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.985\]:active{--tw-scale-x:0.985;--tw-scale-y:0.985}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-30:disabled{opacity:.3}.group:hover .group-hover\:text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246/var(--tw-text-opacity,1))}.group:hover .group-hover\:text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:divide-slate-800\/70:is(.dark *)>:not([hidden])~:not([hidden]){border-color:rgba(30,41,59,.7)}.dark\:border-amber-500\/40:is(.dark *){border-color:rgba(245,158,11,.4)}.dark\:border-emerald-500\/35:is(.dark *){border-color:rgba(16,185,129,.35)}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.dark\:border-slate-700\/60:is(.dark *){border-color:rgba(51,65,85,.6)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.dark\:border-slate-800\/80:is(.dark *){border-color:rgba(30,41,59,.8)}.dark\:border-slate-800\/90:is(.dark *){border-color:rgba(30,41,59,.9)}.dark\:border-violet-500\/30:is(.dark *){border-color:rgba(139,92,246,.3)}.dark\:bg-amber-500\/50:is(.dark *){background-color:rgba(245,158,11,.5)}.dark\:bg-blue-400\/35:is(.dark *){background-color:rgba(96,165,250,.35)}.dark\:bg-emerald-500\/35:is(.dark *){background-color:rgba(16,185,129,.35)}.dark\:bg-emerald-950\/15:is(.dark *){background-color:rgba(2,44,34,.15)}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.dark\:bg-slate-800\/80:is(.dark *){background-color:rgba(30,41,59,.8)}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgba(30,41,59,.9)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.dark\:bg-slate-900\/80:is(.dark *){background-color:rgba(15,23,42,.8)}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgba(15,23,42,.9)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.dark\:bg-surface-dark:is(.dark *){--tw-bg-opacity:1;background-color:rgb(11 18 34/var(--tw-bg-opacity,1))}.dark\:bg-violet-950\/15:is(.dark *){background-color:rgba(46,16,101,.15)}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.dark\:text-blue-400:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.dark\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.dark\:text-violet-400:is(.dark *){--tw-text-opacity:1;color:rgb(167 139 250/var(--tw-text-opacity,1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.dark\:ring-slate-950:is(.dark *){--tw-ring-opacity:1;--tw-ring-color:rgb(2 6 23/var(--tw-ring-opacity,1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.dark\:hover\:bg-slate-800\/40:hover:is(.dark *){background-color:rgba(30,41,59,.4)}.dark\:hover\:bg-slate-800\/50:hover:is(.dark *){background-color:rgba(30,41,59,.5)}.dark\:hover\:text-blue-400:hover:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.dark\:hover\:text-slate-200:hover:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.group:hover .dark\:group-hover\:text-blue-400:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}@media not all and (min-width:640px){@media (min-width:385px){.max-sm\:min-\[385px\]\:inline-flex{display:inline-flex}}}@media (min-width:640px){.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:hidden{display:none}.sm\:h-\[12px\]{height:12px}.sm\:h-\[17px\]{height:17px}.sm\:max-w-none{max-width:none}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-\[118px_1fr\]{grid-template-columns:118px 1fr}.sm\:gap-1{gap:.25rem}.sm\:gap-1\.5{gap:.375rem}.sm\:gap-2{gap:.5rem}.sm\:gap-2\.5{gap:.625rem}.sm\:p-3{padding:.75rem}.sm\:px-1\.5{padding-left:.375rem;padding-right:.375rem}.sm\:px-2\.5{padding-left:.625rem;padding-right:.625rem}.sm\:px-3\.5{padding-left:.875rem;padding-right:.875rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[9px\]{font-size:9px}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}</style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-500/20">
 
@@ -203,11 +299,11 @@
             <!-- Fila Superior -->
             <div class="flex items-center justify-between gap-2">
                 <!-- Reloj Maestro + Fecha clicable (abre Calendario Festivo) -->
-                <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <span id="master-clock" class="font-mono tnum text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">--:--:--</span>
-                    <span id="tz-abbr-label" class="text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60 shrink-0 leading-none">LOC</span>
+                    <span id="tz-abbr-label" class="text-[10px] font-mono font-semibold uppercase px-1 sm:px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60 shrink-0 leading-none">LOC</span>
                     <button id="open-holidays-modal" type="button" title="Ver festivos bursátiles y horarios especiales" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 truncate capitalize transition cursor-pointer">
-                        <svg class="w-3 h-3 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg id="date-icon" class="w-3 h-3 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
                         <span id="current-date-display" class="truncate">Cargando...</span>
@@ -215,8 +311,8 @@
                 </div>
 
                 <!-- Controles: Zona Horaria, Instalar App y Tema -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <select id="tz-select" aria-label="Zona horaria" class="text-[11px] font-medium bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer max-w-[84px] sm:max-w-none">
+                <div id="header-controls" class="flex items-center gap-1.5 shrink-0">
+                    <select id="tz-select" aria-label="Zona horaria" class="text-[11px] font-medium bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer max-w-[84px] sm:max-w-none">
                         <option value="LOCAL">Auto</option>
                         <option value="Europe/Madrid">Madrid</option>
                         <option value="Europe/London">Londres</option>
@@ -247,18 +343,18 @@
 
             <!-- Fila Inferior: Estado Global + Solapamiento + Aviso Festivos + Próximo Hito -->
             <div id="app-header-sub" class="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
-                <div class="flex items-center gap-1.5 min-w-0">
+                <div id="header-pills" class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 overflow-hidden">
                     <span id="global-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shrink-0">
                         <span id="global-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                         <span id="global-status-text">Sincronizando</span>
                     </span>
                     <span id="overlap-pill" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25 truncate"></span>
-                    <button id="holiday-pill" type="button" title="Ver detalle de festivos y medias jornadas" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/25 hover:bg-violet-500/20 truncate transition cursor-pointer"></button>
+                    <button id="holiday-pill" type="button" title="Ver detalle de festivos y medias jornadas" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/25 hover:bg-violet-500/20 whitespace-nowrap shrink-0 transition cursor-pointer"></button>
                 </div>
 
                 <!-- Próximo hito inminente -->
                 <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] shrink-0">
-                    <span class="text-slate-400 dark:text-slate-500 hidden sm:inline">Siguiente:</span>
+                    <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Siguiente:</span>
                     <span id="next-action-label" class="font-medium text-slate-600 dark:text-slate-300 truncate max-w-[110px] sm:max-w-none">--</span>
                     <span id="next-action-time" class="font-mono tnum font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60 px-1.5 py-0.5 rounded-md">--:--</span>
                 </div>
@@ -272,7 +368,7 @@
 
         <!-- 3. MAPA HORARIO 24H SIN SCROLL HORIZONTAL -->
         <section id="timeline-section" aria-label="Línea de tiempo 24 horas" class="shrink-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 card-elevated">
-            <div class="flex items-center justify-between gap-2 mb-1">
+            <div id="timeline-head" class="flex items-center justify-between gap-2 mb-1">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <h2 class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Mapa 24h</h2>
                     <span id="timeline-tz-tag" class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">LOC</span>
@@ -280,20 +376,20 @@
                 <div class="flex items-center gap-2 sm:gap-2.5 text-[9px] text-slate-500 dark:text-slate-400 shrink-0">
                     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span>Sesión</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-blue-500/45"></span>Pre/Post</span>
-                    <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-amber-500/80"></span>½ Jor.</span>
-                    <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-violet-500/60"></span>Festivo</span>
+                    <span id="legend-early" class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-amber-500/80"></span>½ Jor.</span>
+                    <span id="legend-holiday" class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-[2px] bg-violet-500/60"></span>Festivo</span>
                     <span class="inline-flex items-center gap-1"><span class="w-1.5 h-2.5 rounded-[1px] bg-rose-500"></span>Ahora</span>
                 </div>
             </div>
 
             <!-- Cabecera de horas alineada con las pistas -->
-            <div class="grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center mb-1">
+            <div id="timeline-hours" class="grid grid-cols-[54px_1fr] sm:grid-cols-[118px_1fr] items-center mb-1">
                 <div></div>
-                <div class="flex justify-between text-[8px] sm:text-[9px] font-mono tnum text-slate-400 dark:text-slate-500 select-none">
+                <div class="relative flex justify-between text-[8px] sm:text-[9px] font-mono tnum text-slate-500 dark:text-slate-400 select-none">
                     <span>00h</span>
-                    <span>06h</span>
-                    <span>12h</span>
-                    <span>18h</span>
+                    <span class="absolute -translate-x-1/2" style="left:25%">06h</span>
+                    <span class="absolute -translate-x-1/2" style="left:50%">12h</span>
+                    <span class="absolute -translate-x-1/2" style="left:75%">18h</span>
                     <span>24h</span>
                 </div>
             </div>
@@ -319,9 +415,9 @@
         <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2 overflow-hidden">
 
             <!-- Panel Principal: Agenda Macro (y pestaña móvil de Hitos) -->
-            <div class="lg:col-span-8 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-2.5 sm:p-3 card-elevated flex flex-col overflow-hidden">
+            <div id="agenda-panel" class="lg:col-span-8 h-full min-h-0 bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-2.5 sm:p-3 card-elevated flex flex-col overflow-hidden">
                 <!-- Barra de cabecera del panel -->
-                <div class="shrink-0 flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
+                <div id="agenda-head" class="shrink-0 flex items-center justify-between gap-1.5 mb-1.5 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
                     <!-- Selector móvil / Título escritorio -->
                     <div class="flex items-center gap-1.5 min-w-0">
                         <div class="lg:hidden inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800 text-[10px] font-semibold shrink-0">
@@ -377,7 +473,7 @@
                         </svg>
                         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Próximos Hitos</h2>
                     </div>
-                    <span class="text-[9px] font-mono uppercase text-slate-400">En vivo</span>
+                    <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400">En vivo</span>
                 </div>
                 <div id="upcoming-milestones" class="flex-1 min-h-0 flex flex-col justify-start gap-1.5 overflow-hidden">
                     <!-- Generado dinámicamente -->
@@ -387,20 +483,20 @@
     </div>
 
     <!-- MODAL FLOTANTE: AÑADIR EVENTO PERSONALIZADO -->
-    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="event-modal" role="dialog" aria-modal="true" aria-label="Nuevo evento" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <form id="add-event-form" class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Nuevo Evento</h3>
-                <button type="button" id="close-event-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                <button type="button" id="close-event-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none p-2 -m-2 shrink-0 cursor-pointer">&times;</button>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label for="new-ev-time" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Hora (tu zona)</label>
+                    <label for="new-ev-time" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Hora (tu zona)</label>
                     <input id="new-ev-time" type="time" required value="14:30" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
                 </div>
                 <div>
-                    <label for="new-ev-ccy" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Región / Divisa</label>
+                    <label for="new-ev-ccy" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Región / Divisa</label>
                     <select id="new-ev-ccy" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
                         <option value="USD">🇺🇸 USD</option>
                         <option value="EUR">🇪🇺 EUR</option>
@@ -413,23 +509,23 @@
             </div>
 
             <div>
-                <label for="new-ev-title" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Título del evento</label>
+                <label for="new-ev-title" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Título del evento</label>
                 <input id="new-ev-title" type="text" required maxlength="42" placeholder="Ej: Resultados Nvidia / IPC EE.UU." class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
             </div>
 
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label for="new-ev-forecast" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Previsión</label>
+                    <label for="new-ev-forecast" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Previsión</label>
                     <input id="new-ev-forecast" type="text" maxlength="12" placeholder="Ej: 2.8%" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
                 </div>
                 <div>
-                    <label for="new-ev-prev" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Anterior</label>
+                    <label for="new-ev-prev" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Anterior</label>
                     <input id="new-ev-prev" type="text" maxlength="12" placeholder="Ej: 2.9%" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none">
                 </div>
             </div>
 
             <div>
-                <label for="new-ev-url" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Enlace noticia / resultados (opcional)</label>
+                <label for="new-ev-url" class="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Enlace noticia / resultados (opcional)</label>
                 <input id="new-ev-url" type="url" maxlength="250" placeholder="https://..." class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
             </div>
 
@@ -444,14 +540,14 @@
     </div>
 
     <!-- MODAL FLOTANTE: INSTALAR COMO APP EN EL MÓVIL -->
-    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="install-modal" role="dialog" aria-modal="true" aria-label="Instalar como App" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span id="install-env-badge" class="w-2 h-2 rounded-full bg-blue-500"></span>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Tener como App en el Móvil</h3>
                 </div>
-                <button type="button" id="close-install-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                <button type="button" id="close-install-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none p-2 -m-2 shrink-0 cursor-pointer">&times;</button>
             </div>
             <div id="install-modal-body" class="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
                 <!-- Rellenado dinámicamente según dispositivo y protocolo -->
@@ -463,7 +559,7 @@
     </div>
 
     <!-- MODAL FLOTANTE: DETALLE DE EVENTO, RESULTADO FINAL Y NOTICIA EXTENDIDA -->
-    <div id="event-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="event-detail-modal" role="dialog" aria-modal="true" aria-label="Detalle del evento" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-sm bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 my-auto">
             <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -477,21 +573,21 @@
                         <h3 id="ev-detail-title" class="text-sm font-bold text-slate-900 dark:text-white leading-snug mt-1">Evento</h3>
                     </div>
                 </div>
-                <button type="button" id="close-event-detail" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                <button type="button" id="close-event-detail" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none p-2 -m-2 shrink-0 cursor-pointer">&times;</button>
             </div>
 
             <!-- Datos clave -->
             <div class="grid grid-cols-3 gap-1.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800 rounded-xl p-2 text-center">
                 <div>
-                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Hora</div>
+                    <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Hora</div>
                     <div id="ev-detail-time" class="font-mono tnum text-xs font-bold text-slate-900 dark:text-white mt-0.5">--:--</div>
                 </div>
                 <div class="border-x border-slate-200/80 dark:border-slate-800">
-                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Previsión</div>
+                    <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Previsión</div>
                     <div id="ev-detail-forecast" class="font-mono tnum text-xs font-bold text-blue-600 dark:text-blue-400 mt-0.5">—</div>
                 </div>
                 <div>
-                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Anterior</div>
+                    <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Anterior</div>
                     <div id="ev-detail-prev" class="font-mono tnum text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">—</div>
                 </div>
             </div>
@@ -518,14 +614,14 @@
     </div>
 
     <!-- MODAL FLOTANTE: ESTADO FESTIVO Y PRÓXIMOS CIERRES BURSÁTILES -->
-    <div id="holidays-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="holidays-modal" role="dialog" aria-modal="true" aria-label="Festivos y horarios especiales" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-md max-h-[85dvh] bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl flex flex-col gap-3 my-auto">
             <div class="shrink-0 flex items-start justify-between gap-2">
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Festivos y Horarios Especiales</h3>
                     <p class="text-[10px] text-slate-400 mt-0.5">Calendarios oficiales NYSE, LSE, BME/TARGET, JPX, HKEX y ASX</p>
                 </div>
-                <button type="button" id="close-holidays-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none px-1 cursor-pointer">&times;</button>
+                <button type="button" id="close-holidays-modal" aria-label="Cerrar" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none p-2 -m-2 shrink-0 cursor-pointer">&times;</button>
             </div>
 
             <!-- Pestañas dentro del modal: Hoy vs Próximos cierres cronológicos -->
@@ -749,7 +845,8 @@
             const DEFAULT_EVENTS = [
                 {
                     id: 1,
-                    utcMins: 60,
+                    tz: 'Asia/Tokyo',
+                    tzMins: 600, // 10:00 hora oficial
                     ccy: 'JPY',
                     title: 'PMI Manufacturero Japón',
                     impact: 'MEDIUM',
@@ -761,7 +858,8 @@
                 },
                 {
                     id: 2,
-                    utcMins: 420,
+                    tz: 'Europe/London',
+                    tzMins: 420, // 07:00 hora oficial
                     ccy: 'GBP',
                     title: 'IPC Reino Unido (YoY)',
                     impact: 'HIGH',
@@ -773,7 +871,8 @@
                 },
                 {
                     id: 3,
-                    utcMins: 540,
+                    tz: 'Europe/Madrid',
+                    tzMins: 600, // 10:00 hora oficial
                     ccy: 'EUR',
                     title: 'Confianza Inversor Eurozona',
                     impact: 'MEDIUM',
@@ -785,7 +884,8 @@
                 },
                 {
                     id: 4,
-                    utcMins: 600,
+                    tz: 'Europe/Madrid',
+                    tzMins: 660, // 11:00 hora oficial
                     ccy: 'EUR',
                     title: 'Inflación Eurozona (IPC Flash)',
                     impact: 'HIGH',
@@ -797,7 +897,8 @@
                 },
                 {
                     id: 5,
-                    utcMins: 810,
+                    tz: 'America/New_York',
+                    tzMins: 510, // 08:30 hora oficial
                     ccy: 'USD',
                     title: 'IPC Subyacente EE.UU. (MoM)',
                     impact: 'HIGH',
@@ -809,7 +910,8 @@
                 },
                 {
                     id: 6,
-                    utcMins: 810,
+                    tz: 'America/New_York',
+                    tzMins: 510, // 08:30 hora oficial
                     ccy: 'USD',
                     title: 'Peticiones Semanales Desempleo',
                     impact: 'MEDIUM',
@@ -821,7 +923,8 @@
                 },
                 {
                     id: 7,
-                    utcMins: 900,
+                    tz: 'America/New_York',
+                    tzMins: 600, // 10:00 hora oficial
                     ccy: 'USD',
                     title: 'ISM Servicios EE.UU.',
                     impact: 'HIGH',
@@ -833,7 +936,8 @@
                 },
                 {
                     id: 8,
-                    utcMins: 1140,
+                    tz: 'America/New_York',
+                    tzMins: 840, // 14:00 hora oficial
                     ccy: 'USD',
                     title: 'Decisión de Tipos / Actas Fed',
                     impact: 'HIGH',
@@ -865,6 +969,13 @@
             }
 
             let tzPreference = typeof saved.tzPreference === 'string' ? saved.tzPreference : 'LOCAL';
+            if (tzPreference !== 'LOCAL') {
+                try {
+                    new Intl.DateTimeFormat('en-US', { timeZone: tzPreference });
+                } catch (e) {
+                    tzPreference = 'LOCAL';
+                }
+            }
             let selectedTimeZone = tzPreference === 'LOCAL' ? detectedLocalTz : tzPreference;
             let impactFilter = 'ALL';
             let activeMobileTab = 'events';
@@ -872,7 +983,9 @@
             let highlightedMarketId = null;
             let currentEventsPage = 0;
 
-            const customEvents = Array.isArray(saved.customEvents) ? saved.customEvents : [];
+            const customEvents = Array.isArray(saved.customEvents)
+                ? saved.customEvents.filter(ev => ev && typeof ev === 'object' && Number.isFinite(ev.utcMins))
+                : [];
             let macroEvents = [...DEFAULT_EVENTS, ...customEvents];
 
             const htmlEl = document.documentElement;
@@ -948,9 +1061,16 @@
                 return `${pad2(mins)}m ${pad2(secs)}s`;
             }
 
+            // Crear un Intl.DateTimeFormat es costoso y se usan decenas por segundo: se reutilizan
+            const formatterCache = {};
+            function getFormatter(locale, options) {
+                const key = locale + JSON.stringify(options);
+                return formatterCache[key] || (formatterCache[key] = new Intl.DateTimeFormat(locale, options));
+            }
+
             function getZonedParts(date, timeZone) {
                 try {
-                    const fmt = new Intl.DateTimeFormat('en-US', {
+                    const fmt = getFormatter('en-US', {
                         timeZone: timeZone,
                         year: 'numeric',
                         month: '2-digit',
@@ -1006,6 +1126,12 @@
                 return getUtcOffsetMinutes(date, toTz) - getUtcOffsetMinutes(date, fromTz);
             }
 
+            // Minuto UTC de un evento. Con zona propia, respeta el cambio de hora de verano/invierno de su país
+            function getEventUtcMins(ev, now) {
+                if (!ev.tz || !Number.isFinite(ev.tzMins)) return ev.utcMins;
+                return ev.tzMins - getUtcOffsetMinutes(now, ev.tz);
+            }
+
             // Convierte una fecha/hora local de una zona IANA a epoch UTC real (exacto incluso cruzando DST)
             function zonedWallTimeToUtcMs(year, month, day, minsOfDay, timeZone) {
                 const hour = Math.floor(minsOfDay / 60);
@@ -1019,7 +1145,7 @@
 
             function getTzShortLabel(date, timeZone) {
                 try {
-                    const parts = new Intl.DateTimeFormat('es-ES', {
+                    const parts = getFormatter('es-ES', {
                         timeZone: timeZone,
                         timeZoneName: 'short'
                     }).formatToParts(date);
@@ -1587,6 +1713,8 @@
             // =========================================================================
             // 6. RENDERIZADO EFICIENTE (SIN RECONSTRUIR DOM CADA SEGUNDO)
             // =========================================================================
+            let lastDateFitKey = '';
+
             function renderHeader(now, viewerParts, evaluatedMarkets) {
                 masterClockEl.textContent = `${pad2(viewerParts.hour)}:${pad2(viewerParts.minute)}:${pad2(viewerParts.second)}`;
 
@@ -1595,13 +1723,23 @@
                 timelineTzTagEl.textContent = abbr;
 
                 try {
-                    const dateStr = new Intl.DateTimeFormat('es-ES', {
+                    const dateStr = getFormatter('es-ES', {
                         timeZone: selectedTimeZone,
                         weekday: 'short',
                         day: 'numeric',
                         month: 'short'
                     }).format(now);
-                    currentDateEl.textContent = dateStr.replace(/\./g, '');
+                    const fullDate = dateStr.replace(/[.,]/g, '');
+                    const dateFitKey = [fullDate, abbr, window.innerWidth, pillFontsReady].join('|');
+                    if (dateFitKey !== lastDateFitKey) {
+                        lastDateFitKey = dateFitKey;
+                        openHolidaysBtn.setAttribute('aria-label', `${fullDate}: ver festivos y horarios especiales`);
+                        // Si el móvil es muy estrecho: "mié 14 oct" -> "14 oct" -> "14/10" (nunca cortada con puntos)
+                        for (const text of [fullDate, fullDate.replace(/^\S+ /, ''), `${viewerParts.day}/${viewerParts.month}`]) {
+                            currentDateEl.textContent = text;
+                            if (currentDateEl.scrollWidth <= currentDateEl.clientWidth) break;
+                        }
+                    }
                 } catch (e) {
                     currentDateEl.textContent = '';
                 }
@@ -1641,7 +1779,7 @@
                 }
 
                 if (overlapText) {
-                    overlapPill.textContent = overlapText;
+                    overlapPill.title = overlapText;
                     overlapPill.classList.remove('hidden');
                 } else {
                     overlapPill.classList.add('hidden');
@@ -1669,6 +1807,36 @@
                     nextActionLabel.textContent = `${soonest.market.short} ${soonest.nextAction.toLowerCase()}`;
                     nextActionTime.textContent = formatCountdown(soonest.secondsToNext);
                 }
+                fitHeaderPills(globalStatusText.textContent, overlapText);
+            }
+
+            // Usa los textos completos y solo los abrevia, por pasos, si no caben en el ancho real
+            const headerPillsEl = document.getElementById('header-pills');
+            let pillFit = { key: '', status: '', overlap: '' };
+
+            function fitHeaderPills(fullStatus, fullOverlap) {
+                const key = [fullStatus, fullOverlap, holidayPill.className, holidayPill.textContent, nextActionLabel.textContent, nextActionTime.textContent.length, window.innerWidth, pillFontsReady].join('|');
+                if (key !== pillFit.key) {
+                    const shortStatus = fullStatus.replace(/ Bolsas? /, ' ');
+                    const shortOverlap = fullOverlap.replace('Pico liquidez', 'Pico').replace('Sesión ', '');
+                    const tinyOverlap = shortOverlap.replace('Pico UE–EE.UU.', 'Pico');
+                    const steps = [[fullStatus, fullOverlap], [fullStatus, shortOverlap], [shortStatus, shortOverlap], [shortStatus, tinyOverlap]];
+                    for (const [status, overlap] of steps) {
+                        pillFit = { key, status, overlap };
+                        globalStatusText.textContent = status;
+                        overlapPill.textContent = overlap;
+                        if (headerPillsEl.scrollWidth <= headerPillsEl.clientWidth && overlapPill.scrollWidth <= overlapPill.clientWidth) break;
+                    }
+                }
+                globalStatusText.textContent = pillFit.status;
+                if (overlapPill.textContent !== pillFit.overlap) overlapPill.textContent = pillFit.overlap;
+            }
+
+            let pillFontsReady = false;
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.addEventListener('loadingdone', function () {
+                    pillFontsReady = Date.now();
+                });
             }
 
             // Caché de tarjetas para actualización in-place
@@ -1678,13 +1846,13 @@
                 let html = '';
                 for (const market of MARKETS) {
                     html += `
-                        <article data-market-id="${market.id}" class="market-card card-elevated cursor-pointer select-none bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 active:scale-[0.985] transition-all flex flex-col justify-between gap-1">
+                        <article data-market-id="${market.id}" role="button" tabindex="0" aria-pressed="false" class="market-card card-elevated cursor-pointer select-none bg-white dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 active:scale-[0.985] transition-all flex flex-col justify-between gap-1">
                             <div class="flex items-center justify-between gap-1">
                                 <div class="flex items-center gap-1 min-w-0">
                                     <span class="text-xs sm:text-sm leading-none shrink-0">${market.flag}</span>
-                                    <h3 class="text-[11px] sm:text-xs font-bold truncate text-slate-900 dark:text-white leading-tight">${market.name}</h3>
+                                    <h3 title="${market.name}" class="market-name text-[11px] sm:text-xs font-bold truncate text-slate-900 dark:text-white leading-tight">${market.name}</h3>
                                 </div>
-                                <span data-ref="badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none">
+                                <span data-ref="badge" class="inline-flex items-center gap-[3px] sm:gap-1 px-[5px] sm:px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none">
                                     <span data-ref="dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
                                     <span data-ref="statusText">--</span>
                                 </span>
@@ -1693,7 +1861,7 @@
                             <div class="market-timebox flex items-center justify-between bg-slate-50/90 dark:bg-slate-900/80 rounded-lg px-2 py-1 border border-slate-100 dark:border-slate-800/80">
                                 <div class="leading-none">
                                     <div class="flex items-center gap-1 mb-0.5">
-                                        <span class="text-[8px] uppercase tracking-wider text-slate-400 font-medium">Local</span>
+                                        <span class="text-[8px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Local</span>
                                         <span data-ref="dayDelta" class="hidden text-[7.5px] font-mono font-bold px-1 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 leading-tight">+1d</span>
                                     </div>
                                     <div class="font-mono tnum text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white">
@@ -1702,18 +1870,18 @@
                                     </div>
                                 </div>
                                 <div class="text-right leading-none">
-                                    <div data-ref="nextAction" class="text-[8px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">--</div>
+                                    <div data-ref="nextAction" class="text-[8px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium mb-0.5">--</div>
                                     <div data-ref="countdown" class="font-mono tnum text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-200">--:--</div>
                                 </div>
                             </div>
 
-                            <div class="space-y-1">
+                            <div class="market-foot space-y-1">
                                 <div class="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                     <div data-ref="bar" class="h-full rounded-full transition-all duration-700 bg-slate-300 dark:bg-slate-700" style="width: 0%"></div>
                                 </div>
                                 <div class="flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400 font-mono tnum leading-none">
-                                    <span data-ref="hours">--:--–--:--</span>
-                                    <span data-ref="subInfo" class="text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium">${market.index}</span>
+                                    <span data-ref="hours" class="whitespace-nowrap shrink-0">--:--–--:--</span>
+                                    <span data-ref="subInfo" class="text-slate-500 dark:text-slate-400 truncate pl-1 py-0.5 -my-0.5 font-sans font-medium">${market.index}</span>
                                 </div>
                             </div>
                         </article>
@@ -1787,9 +1955,12 @@
                     }
 
                     const nextCardClass = `market-card card-elevated cursor-pointer select-none ${cardBg} border ${cardBorder} rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 active:scale-[0.985] transition-all flex flex-col justify-between gap-1`;
-                    if (ref.card.className !== nextCardClass) ref.card.className = nextCardClass;
+                    if (ref.card.className !== nextCardClass) {
+                        ref.card.className = nextCardClass;
+                        ref.card.setAttribute('aria-pressed', String(isHighlighted));
+                    }
 
-                    const nextBadgeClass = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none ${badgeTone}`;
+                    const nextBadgeClass = `inline-flex items-center gap-[3px] sm:gap-1 px-[5px] sm:px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-semibold uppercase tracking-tight border shrink-0 leading-none ${badgeTone}`;
                     if (ref.badge.className !== nextBadgeClass) ref.badge.className = nextBadgeClass;
                     if (ref.dot.className !== dotTone) ref.dot.className = dotTone;
                     if (ref.statusText.textContent !== label) ref.statusText.textContent = label;
@@ -1820,13 +1991,13 @@
                     if (ref.hours.textContent !== hoursStr) ref.hours.textContent = hoursStr;
 
                     let subText = market.index;
-                    let subClass = 'text-slate-400 dark:text-slate-500 truncate pl-1 font-sans font-medium';
+                    let subClass = 'text-slate-500 dark:text-slate-400 truncate pl-1 py-0.5 -my-0.5 font-sans font-medium';
                     if (isHoliday && dayNote) {
                         subText = dayNote;
-                        subClass = 'text-violet-600 dark:text-violet-400 truncate pl-1 font-sans font-semibold';
+                        subClass = 'text-violet-600 dark:text-violet-400 truncate pl-1 py-0.5 -my-0.5 font-sans font-semibold';
                     } else if (isEarlyClose && dayNote) {
                         subText = `½ jor. · ${dayNote}`;
-                        subClass = 'text-amber-600 dark:text-amber-400 truncate pl-1 font-sans font-semibold';
+                        subClass = 'text-amber-600 dark:text-amber-400 truncate pl-1 py-0.5 -my-0.5 font-sans font-semibold';
                     }
                     if (ref.subInfo.textContent !== subText) ref.subInfo.textContent = subText;
                     if (ref.subInfo.className !== subClass) ref.subInfo.className = subClass;
@@ -1837,14 +2008,20 @@
                 const nowPct = ((viewerParts.totalMinutes + viewerParts.second / 60) / 1440) * 100;
                 timelineNowLineEl.style.left = `${Math.min(100, Math.max(0, nowPct)).toFixed(2)}%`;
 
+                // En móvil, la leyenda de festivo y media jornada aparece solo el día en que se usa
+                document.getElementById('legend-early').classList.toggle('max-sm:min-[385px]:inline-flex', evaluatedMarkets.some(m => m.isEarlyClose));
+                document.getElementById('legend-holiday').classList.toggle('max-sm:min-[385px]:inline-flex', evaluatedMarkets.some(m => m.isHoliday));
+
                 let html = '';
                 for (const item of evaluatedMarkets) {
+                    const isLocalWeekend = item.nowParts.weekday === 0 || item.nowParts.weekday === 6;
                     const { market, status, isHoliday, isEarlyClose, dayNote, effectiveCloseMin, effectivePostMin, effectiveLunchStartMin, effectiveLunchEndMin, offsetDiff, convertedOpen, convertedClose } = item;
                     const isActive = status === 'OPEN';
                     const isHighlighted = highlightedMarketId === market.id;
 
                     const rowTooltip = isHoliday
                         ? `${market.name}: Festivo (${dayNote})`
+                        : isLocalWeekend ? `${market.name}: Fin de semana (horario habitual ${convertedOpen}–${convertedClose})`
                         : (isEarlyClose
                             ? `${market.name}: Media jornada ${convertedOpen}–${convertedClose} (${dayNote})`
                             : `${market.name}: ${convertedOpen}–${convertedClose}`);
@@ -1904,7 +2081,7 @@
                                 <span class="hidden sm:inline text-[10px] truncate ${isActive ? 'text-slate-900 dark:text-white font-semibold' : (isHoliday ? 'text-violet-500 dark:text-violet-400 font-medium' : 'text-slate-500 dark:text-slate-400')}">${market.name}</span>
                             </div>
                             <div class="timeline-track timeline-grid-guides relative h-[10px] sm:h-[12px] bg-slate-100 dark:bg-slate-800/80 rounded-[3px] overflow-hidden">
-                                ${barsHtml}
+                                <div class="absolute inset-0 ${isLocalWeekend ? 'opacity-40' : ''}">${barsHtml}</div>
                             </div>
                         </div>
                     `;
@@ -1918,7 +2095,8 @@
             function renderUpcomingMilestones(evaluatedMarkets) {
                 const visibleContainer = window.innerWidth >= 1024 ? upcomingMilestonesEl : mobileMilestonesEl;
                 const availH = visibleContainer ? visibleContainer.clientHeight : 160;
-                const maxItems = Math.max(3, Math.min(6, Math.floor((availH > 40 ? availH : 160) / 38)));
+                const isCompact = window.innerHeight <= 700 && window.innerHeight > 500;
+                const maxItems = Math.max(2, Math.min(6, Math.floor(((availH > 30 ? availH : 160) + 4) / (isCompact ? 23 : 37))));
 
                 const sorted = [...evaluatedMarkets]
                     .sort((a, b) => a.secondsToNext - b.secondsToNext)
@@ -1952,11 +2130,11 @@
                         : (item.isEarlyClose ? `${item.convertedOpen}–${item.convertedClose} (½ jor.)` : `${item.convertedOpen}–${item.convertedClose}`);
 
                     html += `
-                        <div data-market-id="${item.market.id}" class="milestone-row cursor-pointer flex-1 min-h-0 max-h-[46px] flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50/90 dark:bg-slate-900/80 border ${isHighlighted ? 'border-blue-500/70 bg-blue-500/5' : 'border-slate-100 dark:border-slate-800/90 hover:border-blue-500/40'} transition">
+                        <div data-market-id="${item.market.id}" role="button" tabindex="0" class="milestone-row cursor-pointer flex-1 min-h-0 max-h-[46px] flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50/90 dark:bg-slate-900/80 border ${isHighlighted ? 'border-blue-500/70 bg-blue-500/5' : 'border-slate-100 dark:border-slate-800/90 hover:border-blue-500/40'} transition">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-sm leading-none shrink-0">${item.market.flag}</span>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
+                                <div class="milestone-text min-w-0">
+                                    <div class="flex items-center gap-1.5 min-w-0">
                                         <span class="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">${item.market.name}</span>
                                         <span class="text-[8px] font-bold uppercase px-1 py-0.5 rounded border leading-none shrink-0 ${badgeColor}">${item.nextAction}</span>
                                     </div>
@@ -2010,7 +2188,7 @@
                 const mapped = macroEvents
                     .filter(ev => impactFilter === 'ALL' || ev.impact === 'HIGH')
                     .map(ev => {
-                        const localMins = ((Math.round(ev.utcMins + offsetFromUTC) % 1440) + 1440) % 1440;
+                        const localMins = ((Math.round(getEventUtcMins(ev, now) + offsetFromUTC) % 1440) + 1440) % 1440;
                         const diff = localMins - nowMins;
                         const isPast = !isReferenceOnly && diff < -5;
                         return Object.assign({}, ev, {
@@ -2030,7 +2208,8 @@
 
                 const availH = eventsListEl ? eventsListEl.clientHeight : 140;
                 const safeH = availH > 36 ? availH : 140;
-                const rowsPerPage = Math.max(2, Math.min(8, Math.floor(safeH / 32)));
+                const minRowPx = window.innerHeight <= 700 && window.innerHeight > 500 ? 24 : 28;
+                const rowsPerPage = Math.max(1, Math.min(8, Math.floor(safeH / minRowPx)));
                 const totalPages = Math.max(1, Math.ceil(mapped.length / rowsPerPage));
 
                 if (currentEventsPage >= totalPages) currentEventsPage = totalPages - 1;
@@ -2055,7 +2234,7 @@
                 }
 
                 // Altura uniforme por fila (evita que páginas parciales se estiren de forma desigual)
-                const rowHeightPx = Math.min(40, Math.max(28, Math.floor(safeH / rowsPerPage)));
+                const rowHeightPx = Math.min(40, Math.max(minRowPx, Math.floor(safeH / (totalPages > 1 ? rowsPerPage : mapped.length))));
 
                 let html = '';
                 for (const ev of slice) {
@@ -2069,7 +2248,7 @@
                         : '';
 
                     const deleteBtn = ev.custom
-                        ? `<button type="button" data-delete-ev="${ev.id}" aria-label="Eliminar evento" class="text-slate-400 hover:text-rose-500 text-xs leading-none px-0.5 cursor-pointer">&times;</button>`
+                        ? `<button type="button" data-delete-ev="${ev.id}" aria-label="Eliminar evento" class="text-slate-400 hover:text-rose-500 text-sm leading-none p-1.5 -m-1 cursor-pointer">&times;</button>`
                         : '';
 
                     html += `
@@ -2165,6 +2344,33 @@
                 });
             });
 
+            [marketsGridEl, upcomingMilestonesEl, mobileMilestonesEl].forEach(function (el) {
+                el.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    const row = e.target.closest('[data-market-id]');
+                    if (!row) return;
+                    e.preventDefault();
+                    toggleMarketHighlight(row.dataset.marketId);
+                    const again = el.querySelector(`[data-market-id="${row.dataset.marketId}"]`);
+                    if (again) again.focus();
+                });
+            });
+
+            // Deslizar la agenda a izquierda/derecha también cambia de página
+            let swipeStart = null;
+            eventsListEl.addEventListener('touchstart', function (e) {
+                swipeStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }, { passive: true });
+            eventsListEl.addEventListener('touchend', function (e) {
+                if (!swipeStart) return;
+                const dx = e.changedTouches[0].clientX - swipeStart.x;
+                const dy = e.changedTouches[0].clientY - swipeStart.y;
+                swipeStart = null;
+                if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                const btn = dx < 0 ? pagerNextBtn : pagerPrevBtn;
+                if (!eventsPagerEl.classList.contains('hidden') && !btn.disabled) btn.click();
+            }, { passive: true });
+
             // Pestañas móviles Agenda / Hitos
             document.querySelectorAll('.mobile-tab-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
@@ -2227,21 +2433,56 @@
             });
 
             // Modal de nuevo evento personalizado
+            const appShellEl = document.getElementById('app-shell');
+            let activeModal = null;
+            let modalReturnFocus = null;
+            let modalCloseWatcher = null;
+
+            function openModal(modal) {
+                if (!modal || activeModal === modal) return;
+                if (activeModal) closeModal(activeModal);
+                modalReturnFocus = document.activeElement;
+                activeModal = modal;
+                modal.classList.remove('hidden');
+                appShellEl.inert = true;
+                // El botón/gesto Atrás de Android cierra la ventana en lugar de salir de la App
+                if ('CloseWatcher' in window) {
+                    try {
+                        modalCloseWatcher = new CloseWatcher();
+                        modalCloseWatcher.onclose = function () { closeModal(modal); };
+                    } catch (e) {
+                        modalCloseWatcher = null;
+                    }
+                }
+            }
+
+            function closeModal(modal) {
+                if (!modal || activeModal !== modal) return;
+                activeModal = null;
+                modal.classList.add('hidden');
+                appShellEl.inert = false;
+                const watcher = modalCloseWatcher;
+                modalCloseWatcher = null;
+                if (watcher) watcher.destroy();
+                if (modalReturnFocus && modalReturnFocus.isConnected) modalReturnFocus.focus({ preventScroll: true });
+                modalReturnFocus = null;
+            }
+
             const eventModal = document.getElementById('event-modal');
             const openEventModalBtn = document.getElementById('open-event-modal');
             const closeEventModalBtn = document.getElementById('close-event-modal');
             const addEventForm = document.getElementById('add-event-form');
 
             openEventModalBtn.addEventListener('click', function () {
-                eventModal.classList.remove('hidden');
+                openModal(eventModal);
                 const titleInput = document.getElementById('new-ev-title');
                 if (titleInput) titleInput.focus();
             });
             closeEventModalBtn.addEventListener('click', function () {
-                eventModal.classList.add('hidden');
+                closeModal(eventModal);
             });
             eventModal.addEventListener('click', function (e) {
-                if (e.target === eventModal) eventModal.classList.add('hidden');
+                if (e.target === eventModal) closeModal(eventModal);
             });
 
             addEventForm.addEventListener('submit', function (e) {
@@ -2265,6 +2506,8 @@
                 const newEvent = {
                     id: Date.now(),
                     utcMins,
+                    tz: selectedTimeZone,
+                    tzMins: localMins,
                     ccy,
                     title,
                     forecast,
@@ -2280,7 +2523,7 @@
                 saveState({ customEvents: macroEvents.filter(ev => ev.custom) });
                 addEventForm.reset();
                 document.getElementById('new-ev-time').value = '14:30';
-                eventModal.classList.add('hidden');
+                closeModal(eventModal);
                 currentEventsPage = 0;
                 renderMacroEvents(now, getZonedParts(now, selectedTimeZone), lastEvaluatedMarkets);
             });
@@ -2296,7 +2539,7 @@
                 document.getElementById('ev-detail-flag').textContent = FLAGS_BY_CCY[ev.ccy] || '🌐';
                 document.getElementById('ev-detail-ccy').textContent = ev.ccy;
                 document.getElementById('ev-detail-title').textContent = ev.title;
-                document.getElementById('ev-detail-time').textContent = ev.timeStr || minsToHHMM(ev.utcMins);
+                document.getElementById('ev-detail-time').textContent = ev.timeStr || '--:--';
                 document.getElementById('ev-detail-forecast').textContent = ev.forecast || '—';
                 document.getElementById('ev-detail-prev').textContent = ev.prev || '—';
 
@@ -2336,17 +2579,17 @@
                     : 'Buscar dato final y resultado oficial';
 
                 document.getElementById('ev-detail-news-link').href = newsUrl;
-                eventDetailModal.classList.remove('hidden');
+                openModal(eventDetailModal);
             }
 
             if (closeEventDetailBtn) {
                 closeEventDetailBtn.addEventListener('click', function () {
-                    eventDetailModal.classList.add('hidden');
+                    closeModal(eventDetailModal);
                 });
             }
             if (eventDetailModal) {
                 eventDetailModal.addEventListener('click', function (e) {
-                    if (e.target === eventDetailModal) eventDetailModal.classList.add('hidden');
+                    if (e.target === eventDetailModal) closeModal(eventDetailModal);
                 });
             }
 
@@ -2368,7 +2611,7 @@
             });
 
             eventsListEl.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-delete-ev]')) {
                     const row = e.target.closest('[data-event-id]');
                     if (row) {
                         e.preventDefault();
@@ -2385,7 +2628,7 @@
 
             function formatShortUtcDate(year, month, day) {
                 try {
-                    return new Intl.DateTimeFormat('es-ES', {
+                    return getFormatter('es-ES', {
                         weekday: 'short',
                         day: 'numeric',
                         month: 'short',
@@ -2499,7 +2742,7 @@
             function openHolidaysModal() {
                 if (!holidaysModal) return;
                 renderHolidaysModalContent();
-                holidaysModal.classList.remove('hidden');
+                openModal(holidaysModal);
             }
 
             document.querySelectorAll('.hol-tab-btn').forEach(function (btn) {
@@ -2519,24 +2762,18 @@
             if (holidayPill) holidayPill.addEventListener('click', openHolidaysModal);
             if (closeHolidaysBtn) {
                 closeHolidaysBtn.addEventListener('click', function () {
-                    holidaysModal.classList.add('hidden');
+                    closeModal(holidaysModal);
                 });
             }
             if (holidaysModal) {
                 holidaysModal.addEventListener('click', function (e) {
-                    if (e.target === holidaysModal) holidaysModal.classList.add('hidden');
+                    if (e.target === holidaysModal) closeModal(holidaysModal);
                 });
             }
 
             // Cerrar cualquier modal abierto con la tecla Escape
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
-                    eventModal.classList.add('hidden');
-                    if (eventDetailModal) eventDetailModal.classList.add('hidden');
-                    if (holidaysModal) holidaysModal.classList.add('hidden');
-                    const instModal = document.getElementById('install-modal');
-                    if (instModal) instModal.classList.add('hidden');
-                }
+                if (e.key === 'Escape' && activeModal) closeModal(activeModal);
             });
 
             // =========================================================================
@@ -2578,7 +2815,7 @@
                 window.addEventListener('appinstalled', function () {
                     deferredPrompt = null;
                     if (installBtn) installBtn.classList.add('hidden');
-                    if (installModal) installModal.classList.add('hidden');
+                    if (installModal) closeModal(installModal);
                 });
 
                 function openInstallModal() {
@@ -2624,14 +2861,14 @@
                         `;
                     }
 
-                    installModal.classList.remove('hidden');
+                    openModal(installModal);
                 }
 
                 if (installBtn) installBtn.addEventListener('click', openInstallModal);
-                if (closeInstallBtn) closeInstallBtn.addEventListener('click', function () { installModal.classList.add('hidden'); });
+                if (closeInstallBtn) closeInstallBtn.addEventListener('click', function () { closeModal(installModal); });
                 if (installModal) {
                     installModal.addEventListener('click', function (e) {
-                        if (e.target === installModal) installModal.classList.add('hidden');
+                        if (e.target === installModal) closeModal(installModal);
                     });
                 }
                 if (nativeTrigger) {
@@ -2641,9 +2878,9 @@
                             deferredPrompt.prompt();
                             await deferredPrompt.userChoice;
                             deferredPrompt = null;
-                            installModal.classList.add('hidden');
+                            closeModal(installModal);
                         } catch (err) {
-                            installModal.classList.add('hidden');
+                            closeModal(installModal);
                         }
                     });
                 }
@@ -2659,11 +2896,25 @@
                 if (loopId !== null) return;
                 initMarketCards();
                 tick(true);
-                loopId = setInterval(function () { tick(false); }, 1000);
+                scheduleNextTick();
+            }
+
+            // Salta justo al cambiar el segundo (sin saltos ni deriva) y descansa en segundo plano
+            function scheduleNextTick() {
+                clearTimeout(loopId);
+                loopId = setTimeout(function () {
+                    tick(false);
+                    scheduleNextTick();
+                }, 1000 - (Date.now() % 1000) + 5);
             }
 
             document.addEventListener('visibilitychange', function () {
-                if (!document.hidden) tick(true);
+                if (document.hidden) {
+                    clearTimeout(loopId);
+                } else {
+                    tick(true);
+                    scheduleNextTick();
+                }
             });
             window.addEventListener('pageshow', function () {
                 tick(true);
