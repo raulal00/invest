@@ -21,8 +21,8 @@ async function download(symbol) {
             if (!(r.timestamp?.length >= 30)) throw new Error('historia truncada');
             return r;
         } catch (err) {
-            if (attempt === 5) throw err;
-            await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+            if (attempt === (err.message === 'historia truncada' ? 15 : 3)) throw err;
+            await new Promise(r => setTimeout(r, Math.min(3000, 1000 * (attempt + 1))));
         }
     }
 }
