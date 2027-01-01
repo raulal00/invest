@@ -14,7 +14,17 @@ const short = v => Number(v.toPrecision(7));
 // y en último caso con velas semanales (fechadas al inicio de la semana, con el precio del viernes)
 const QUERIES = ['range=5y&interval=1d', 'range=10y&interval=1d', 'range=5y&interval=1wk', 'range=10y&interval=1wk'];
 
+// Futuro continuo sin historia: se usa el contrato al que apunta ("Cocoa May 27" -> CCK27.NYB)
+function contractOf(symbol, meta) {
+    const root = symbol.match(/^(\w+)=F$/)?.[1];
+    const date = meta.shortName?.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*[ -]+(?:20)?(\d\d)\b/);
+    if (!root || !date) return null;
+    const month = 'FGHJKMNQUVXZ'['Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').indexOf(date[1])];
+    return `${root}${month}${date[2]}.${meta.exchangeName}`;
+}
+
 async function download(symbol) {
+    let truncated = null;
     for (let attempt = 0; ; attempt++) {
         const query = QUERIES[attempt % QUERIES.length];
         try {
@@ -22,11 +32,18 @@ async function download(symbol) {
             const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const r = (await res.json()).chart.result[0];
-            if (!(r.timestamp?.length >= 30)) throw new Error('historia truncada');
+            if (!(r.timestamp?.length >= 30)) {
+                truncated = r.meta;
+                throw new Error('historia truncada');
+            }
             if (query.endsWith('1wk')) r.timestamp = r.timestamp.map(t => Math.min(t + 4.3 * DAY, Date.now() / 1000));
             return r;
         } catch (err) {
-            if (attempt === 11) throw err;
+            if (attempt === 7) {
+                const contract = truncated && contractOf(symbol, truncated);
+                if (contract) return await download(contract);
+                throw err;
+            }
             await new Promise(r => setTimeout(r, 1000));
         }
     }
@@ -63,6 +80,8 @@ function summarize(symbol, r, adjusted) {
     const pair = b => [b.t, short(b.c)];
     return {
         s: symbol, c: meta.currency, x: meta.exchangeName, p, t,
+        // Cambio del día según la bolsa: en futuros compara el mismo contrato aunque el historial haya saltado de uno a otro
+        y: !adjusted && Number.isFinite(meta.regularMarketChangePercent) ? meta.regularMarketChangePercent : null,
         r1: ref(365), r3: ref(1095), h1: range(366), h3: range(1098),
         sma: last200.length === 200 && meta.dataGranularity === '1d' ? short((p / (last200.reduce((s, b) => s + b.c, 0) / 200) - 1) * 100) : null,
         vol: returns.length > 60 ? short(Math.sqrt(returns.reduce((s, x) => s + (x - mean) ** 2, 0) / (returns.length - 1) * 252) * 100) : null,

@@ -497,7 +497,7 @@
         }
         .mt-seg button[aria-selected="true"] { background: var(--mt-active); color: var(--mt-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
         .mt-row2 { display: flex; align-items: center; justify-content: space-between; gap: 0.375rem; }
-        #mt-tfs button { padding: 0 0.5625rem; }
+        #mt-tfs button { padding: 0 0.4375rem; }
         .mt-tools { display: flex; gap: 0.25rem; align-items: center; flex-shrink: 0; }
         .mt-btn {
             height: 1.75rem;
@@ -520,6 +520,7 @@
         .mt-dot { width: 6px; height: 6px; border-radius: 99px; background: #94a3b8; flex-shrink: 0; }
         .mt-dot.ok { background: #10b981; }
         .mt-dot.sync { background: #f59e0b; animation: mtBlink 1.1s ease-in-out infinite; }
+        .mt-dot.old { background: #f59e0b; }
         .mt-dot.err { background: #f43f5e; }
         @keyframes mtBlink { 50% { opacity: 0.3; } }
         @keyframes mtSpin { to { transform: rotate(360deg); } }
@@ -572,7 +573,7 @@
         .mt-sheet::-webkit-scrollbar { display: none; }
         .mt-box { border: 1px solid var(--mt-line); background: var(--mt-inset); border-radius: 0.75rem; padding: 0.5rem 0.625rem; }
         .mt-tag { font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--mt-line); background: var(--mt-soft); color: var(--mt-text2); white-space: nowrap; }
-        .mt-g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; text-align: center; }
+        .mt-g5 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; text-align: center; }
         .mt-g5 button { padding: 0.25rem 0; border-radius: 0.5rem; border: 1px solid var(--mt-line); background: var(--mt-soft); font-size: 10.5px; font-weight: 700; }
         .mt-g5 button small { display: block; font-size: 9px; font-weight: 600; color: var(--mt-muted); }
         .mt-g4 small { display: block; font-family: 'Inter', system-ui, sans-serif; font-size: 8.5px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; color: var(--mt-muted); }
@@ -611,7 +612,10 @@
         }
         @media (max-width: 340px) {
             .mt-seg button { font-size: 10px; }
-            #mt-tfs button { padding: 0 0.4375rem; }
+            #mt-tfs button { padding: 0 0.3125rem; }
+            .mt-g5 button { font-size: 9.5px; }
+            .mt-g4 small { font-size: 7.5px; letter-spacing: 0; white-space: nowrap; }
+            .mt-links a { font-size: 10px; padding-left: 0.125rem; padding-right: 0.125rem; white-space: nowrap; }
             .mt-item { padding-left: 5px; padding-right: 5px; }
             .mt-sym, .mt-pct { font-size: 11px; }
             .mt-name, .mt-price { font-size: 9px; }
@@ -843,6 +847,7 @@
                 </div>
                 <div class="mt-row2">
                     <div id="mt-tfs" class="mt-seg mt-mono" role="tablist" aria-label="Plazo">
+                        <button type="button" role="tab" data-tf="1d" aria-label="1 día">1D</button>
                         <button type="button" role="tab" data-tf="1w" aria-label="1 semana">1S</button>
                         <button type="button" role="tab" data-tf="1m" aria-label="1 mes">1M</button>
                         <button type="button" role="tab" data-tf="3m" aria-label="3 meses">3M</button>
@@ -3590,15 +3595,17 @@
             const esc = app.escapeHtml;
             const DAY = 86400000;
             const CAT_ORDER = ['commodities', 'stocks', 'crypto', 'etfs', 'funds'];
-            const TF_ORDER = ['1w', '1m', '3m', '1y', '3y'];
+            const TF_ORDER = ['1d', '1w', '1m', '3m', '1y', '3y'];
             const TF_META = {
+                '1d': { label: '1D', title: '1 día', days: 1 },
                 '1w': { label: '1S', title: '1 semana', days: 7 },
                 '1m': { label: '1M', title: '1 mes', days: 30 },
                 '3m': { label: '3M', title: '3 meses', days: 90 },
                 '1y': { label: '1A', title: '1 año', days: 365 },
                 '3y': { label: '3A', title: '3 años', days: 1095 }
             };
-            const isShortTf = tf => tf === '1w' || tf === '1m' || tf === '3m';
+            const isShortTf = tf => tf === '1d' || tf === '1w' || tf === '1m' || tf === '3m';
+            const OLD_MS = 7.5 * 3600000;
             const TOP_N = 20;
             const STALE_MS = 5 * 60000;
             const AUTO_REFRESH_MS = 10 * 60000;
@@ -3612,50 +3619,50 @@
                 feedLabel: 'COMEX·NYMEX·ICE·CBOT',
                 engine: 'equity',
                 assets: [
-                  { symbol: 'GC=F',   stooq: 'gc.f',    short: 'ORO',   name: 'Oro Futuro',           market: 'COMEX',  invSlug: 'gold' },
-                  { symbol: 'SI=F',   stooq: 'si.f',    short: 'PLATA', name: 'Plata Futuro',         market: 'COMEX',  invSlug: 'silver' },
-                  { symbol: 'HG=F',   stooq: 'hg.f',    short: 'COBRE', name: 'Cobre Futuro',         market: 'COMEX',  invSlug: 'copper' },
-                  { symbol: 'PL=F',   stooq: 'pl.f',    short: 'PLATI', name: 'Platino Futuro',       market: 'NYMEX',  invSlug: 'platinum' },
-                  { symbol: 'PA=F',   stooq: 'pa.f',    short: 'PALAD', name: 'Paladio Futuro',       market: 'NYMEX',  invSlug: 'palladium' },
+                  { symbol: 'GC=F',   short: 'ORO',   name: 'Oro Futuro',           market: 'COMEX',  invSlug: 'gold' },
+                  { symbol: 'SI=F',   short: 'PLATA', name: 'Plata Futuro',         market: 'COMEX',  invSlug: 'silver' },
+                  { symbol: 'HG=F',   short: 'COBRE', name: 'Cobre Futuro',         market: 'COMEX',  invSlug: 'copper' },
+                  { symbol: 'PL=F',   short: 'PLATI', name: 'Platino Futuro',       market: 'NYMEX',  invSlug: 'platinum' },
+                  { symbol: 'PA=F',   short: 'PALAD', name: 'Paladio Futuro',       market: 'NYMEX',  invSlug: 'palladium' },
                   { symbol: 'ALI=F',                    short: 'ALUM',  name: 'Aluminio Futuro',      market: 'COMEX',  invSlug: 'aluminum' },
-                  { symbol: 'CL=F',   stooq: 'cl.f',    short: 'WTI',   name: 'Petróleo Crudo WTI',   market: 'NYMEX',  invSlug: 'crude-oil' },
-                  { symbol: 'BZ=F',   stooq: 'cb.f',    short: 'BRENT', name: 'Petróleo Brent',       market: 'ICE',    invSlug: 'brent-oil' },
-                  { symbol: 'NG=F',   stooq: 'ng.f',    short: 'GAS',   name: 'Gas Natural HH',       market: 'NYMEX',  invSlug: 'natural-gas' },
-                  { symbol: 'RB=F',   stooq: 'rb.f',    short: 'RBOB',  name: 'Gasolina RBOB',        market: 'NYMEX',  invSlug: 'gasoline-rbob' },
-                  { symbol: 'HO=F',   stooq: 'ho.f',    short: 'HOIL',  name: 'Gasóleo Calef.',       market: 'NYMEX',  invSlug: 'heating-oil' },
-                  { symbol: 'ZC=F',   stooq: 'zc.f',    short: 'MAÍZ',  name: 'Maíz Futuro',          market: 'CBOT',   invSlug: 'us-corn' },
-                  { symbol: 'ZW=F',   stooq: 'zw.f',    short: 'TRIGO', name: 'Trigo Futuro',         market: 'CBOT',   invSlug: 'us-wheat' },
-                  { symbol: 'KE=F',   stooq: 'ke.f',    short: 'TR.KC', name: 'Trigo KC HRW',         market: 'CBOT',   invSlug: 'us-wheat' },
-                  { symbol: 'ZS=F',   stooq: 'zs.f',    short: 'SOJA',  name: 'Soja Futuro',          market: 'CBOT',   invSlug: 'us-soybeans' },
-                  { symbol: 'ZM=F',   stooq: 'zm.f',    short: 'H.SOJ', name: 'Harina de Soja',       market: 'CBOT',   invSlug: 'us-soybean-meal' },
-                  { symbol: 'ZL=F',   stooq: 'zl.f',    short: 'A.SOJ', name: 'Aceite de Soja',       market: 'CBOT',   invSlug: 'us-soybean-oil' },
-                  { symbol: 'ZO=F',   stooq: 'zo.f',    short: 'AVENA', name: 'Avena Futuro',         market: 'CBOT',   invSlug: 'oats' },
-                  { symbol: 'ZR=F',   stooq: 'zr.f',    short: 'ARROZ', name: 'Arroz Bruto',          market: 'CBOT',   invSlug: 'rough-rice' },
-                  { symbol: 'KC=F',   stooq: 'kc.f',    short: 'CAFÉ',  name: 'Café Arábica',         market: 'ICE',    invSlug: 'us-coffee-c' },
-                  { symbol: 'CC=F',   stooq: 'cc.f',    short: 'CACAO', name: 'Cacao Futuro',         market: 'ICE',    invSlug: 'us-cocoa' },
-                  { symbol: 'SB=F',   stooq: 'sb.f',    short: 'AZÚC',  name: 'Azúcar Nº11',          market: 'ICE',    invSlug: 'us-sugar-no11' },
-                  { symbol: 'CT=F',   stooq: 'ct.f',    short: 'ALGOD', name: 'Algodón Nº2',          market: 'ICE',    invSlug: 'us-cotton-no.2' },
-                  { symbol: 'OJ=F',   stooq: 'oj.f',    short: 'NARAN', name: 'Zumo Naranja',         market: 'ICE',    invSlug: 'orange-juice' },
-                  { symbol: 'LE=F',   stooq: 'le.f',    short: 'VACUN', name: 'Ganado Vacuno',        market: 'CME',    invSlug: 'live-cattle' },
-                  { symbol: 'GF=F',   stooq: 'gf.f',    short: 'ENGOR', name: 'Ganado Engorde',       market: 'CME',    invSlug: 'feeder-cattle' },
-                  { symbol: 'HE=F',   stooq: 'he.f',    short: 'CERDO', name: 'Cerdo Magro',          market: 'CME',    invSlug: 'lean-hogs' },
+                  { symbol: 'CL=F',   short: 'WTI',   name: 'Petróleo Crudo WTI',   market: 'NYMEX',  invSlug: 'crude-oil' },
+                  { symbol: 'BZ=F',   short: 'BRENT', name: 'Petróleo Brent',       market: 'ICE',    invSlug: 'brent-oil' },
+                  { symbol: 'NG=F',   short: 'GAS',   name: 'Gas Natural HH',       market: 'NYMEX',  invSlug: 'natural-gas' },
+                  { symbol: 'RB=F',   short: 'RBOB',  name: 'Gasolina RBOB',        market: 'NYMEX',  invSlug: 'gasoline-rbob' },
+                  { symbol: 'HO=F',   short: 'HOIL',  name: 'Gasóleo Calef.',       market: 'NYMEX',  invSlug: 'heating-oil' },
+                  { symbol: 'ZC=F',   short: 'MAÍZ',  name: 'Maíz Futuro',          market: 'CBOT',   invSlug: 'us-corn' },
+                  { symbol: 'ZW=F',   short: 'TRIGO', name: 'Trigo Futuro',         market: 'CBOT',   invSlug: 'us-wheat' },
+                  { symbol: 'KE=F',   short: 'TR.KC', name: 'Trigo KC HRW',         market: 'CBOT',   invSlug: 'us-wheat' },
+                  { symbol: 'ZS=F',   short: 'SOJA',  name: 'Soja Futuro',          market: 'CBOT',   invSlug: 'us-soybeans' },
+                  { symbol: 'ZM=F',   short: 'H.SOJ', name: 'Harina de Soja',       market: 'CBOT',   invSlug: 'us-soybean-meal' },
+                  { symbol: 'ZL=F',   short: 'A.SOJ', name: 'Aceite de Soja',       market: 'CBOT',   invSlug: 'us-soybean-oil' },
+                  { symbol: 'ZO=F',   short: 'AVENA', name: 'Avena Futuro',         market: 'CBOT',   invSlug: 'oats' },
+                  { symbol: 'ZR=F',   short: 'ARROZ', name: 'Arroz Bruto',          market: 'CBOT',   invSlug: 'rough-rice' },
+                  { symbol: 'KC=F',   short: 'CAFÉ',  name: 'Café Arábica',         market: 'ICE',    invSlug: 'us-coffee-c' },
+                  { symbol: 'CC=F',   short: 'CACAO', name: 'Cacao Futuro',         market: 'ICE',    invSlug: 'us-cocoa' },
+                  { symbol: 'SB=F',   short: 'AZÚC',  name: 'Azúcar Nº11',          market: 'ICE',    invSlug: 'us-sugar-no11' },
+                  { symbol: 'CT=F',   short: 'ALGOD', name: 'Algodón Nº2',          market: 'ICE',    invSlug: 'us-cotton-no.2' },
+                  { symbol: 'OJ=F',   short: 'NARAN', name: 'Zumo Naranja',         market: 'ICE',    invSlug: 'orange-juice' },
+                  { symbol: 'LE=F',   short: 'VACUN', name: 'Ganado Vacuno',        market: 'CME',    invSlug: 'live-cattle' },
+                  { symbol: 'GF=F',   short: 'ENGOR', name: 'Ganado Engorde',       market: 'CME',    invSlug: 'feeder-cattle' },
+                  { symbol: 'HE=F',   short: 'CERDO', name: 'Cerdo Magro',          market: 'CME',    invSlug: 'lean-hogs' },
                   { symbol: 'TTF=F',                    short: 'G.EUR', name: 'Gas Natural TTF EU',   market: 'ICE',    invSlug: 'dutch-ttf-gas-c1-futures' },
-                  { symbol: 'LBR=F',  stooq: 'lb.f',    short: 'MADER', name: 'Madera Futuro',        market: 'CME',    invSlug: 'lumber' },
+                  { symbol: 'LBR=F',  short: 'MADER', name: 'Madera Futuro',        market: 'CME',    invSlug: 'lumber' },
                   { symbol: 'U-UN.TO',                  short: 'URAN',  name: 'Uranio Físico Sprott', market: 'TSX' },
-                  { symbol: 'URNM',   stooq: 'urnm.us', short: 'M.URA', name: 'Mineras de Uranio',    market: 'ARCA' },
-                  { symbol: 'LIT',    stooq: 'lit.us',  short: 'LITIO', name: 'Litio & Baterías',     market: 'ARCA' },
-                  { symbol: 'REMX',   stooq: 'remx.us', short: 'T.RAR', name: 'Tierras Raras',        market: 'ARCA' },
-                  { symbol: 'DBB',    stooq: 'dbb.us',  short: 'MET.B', name: 'Metales Industriales', market: 'ARCA' },
-                  { symbol: 'KRBN',   stooq: 'krbn.us', short: 'CO2',   name: 'Derechos Carbono',     market: 'ARCA' },
-                  { symbol: 'BDRY',   stooq: 'bdry.us', short: 'FLETE', name: 'Flete Marítimo BDI',   market: 'ARCA' },
-                  { symbol: 'SLX',    stooq: 'slx.us',  short: 'ACERO', name: 'Acero Global',         market: 'ARCA' },
-                  { symbol: 'GDX',    stooq: 'gdx.us',  short: 'M.ORO', name: 'Mineras de Oro',       market: 'ARCA' },
-                  { symbol: 'SIL',    stooq: 'sil.us',  short: 'M.PLA', name: 'Mineras de Plata',     market: 'ARCA' },
-                  { symbol: 'COPX',   stooq: 'copx.us', short: 'M.COB', name: 'Mineras de Cobre',     market: 'ARCA' },
-                  { symbol: 'MOO',    stooq: 'moo.us',  short: 'AGRI',  name: 'Agribusiness & Fert.', market: 'ARCA' },
-                  { symbol: 'PHO',    stooq: 'pho.us',  short: 'AGUA',  name: 'Agua Global',          market: 'NASDAQ' },
-                  { symbol: 'DBA',    stooq: 'dba.us',  short: 'C.AGR', name: 'Cesta Agrícola',       market: 'ARCA' },
-                  { symbol: 'DBC',    stooq: 'dbc.us',  short: 'COMMD', name: 'Índice Mat. Primas',   market: 'ARCA' }
+                  { symbol: 'URNM',   short: 'M.URA', name: 'Mineras de Uranio',    market: 'ARCA' },
+                  { symbol: 'LIT',    short: 'LITIO', name: 'Litio & Baterías',     market: 'ARCA' },
+                  { symbol: 'REMX',   short: 'T.RAR', name: 'Tierras Raras',        market: 'ARCA' },
+                  { symbol: 'DBB',    short: 'MET.B', name: 'Metales Industriales', market: 'ARCA' },
+                  { symbol: 'KRBN',   short: 'CO2',   name: 'Derechos Carbono',     market: 'ARCA' },
+                  { symbol: 'BDRY',   short: 'FLETE', name: 'Flete Marítimo BDI',   market: 'ARCA' },
+                  { symbol: 'SLX',    short: 'ACERO', name: 'Acero Global',         market: 'ARCA' },
+                  { symbol: 'GDX',    short: 'M.ORO', name: 'Mineras de Oro',       market: 'ARCA' },
+                  { symbol: 'SIL',    short: 'M.PLA', name: 'Mineras de Plata',     market: 'ARCA' },
+                  { symbol: 'COPX',   short: 'M.COB', name: 'Mineras de Cobre',     market: 'ARCA' },
+                  { symbol: 'MOO',    short: 'AGRI',  name: 'Agribusiness & Fert.', market: 'ARCA' },
+                  { symbol: 'PHO',    short: 'AGUA',  name: 'Agua Global',          market: 'NASDAQ' },
+                  { symbol: 'DBA',    short: 'C.AGR', name: 'Cesta Agrícola',       market: 'ARCA' },
+                  { symbol: 'DBC',    short: 'COMMD', name: 'Índice Mat. Primas',   market: 'ARCA' }
                 ]
               },
 
@@ -3664,55 +3671,55 @@
                 feedLabel: 'NASDAQ·NYSE·XETRA·BME',
                 engine: 'equity',
                 assets: [
-                  { symbol: 'NVDA',    stooq: 'nvda.us', short: 'NVDA',  name: 'NVIDIA Corp.',        isin: 'US67066G1040', market: 'NASDAQ' },
-                  { symbol: 'AAPL',    stooq: 'aapl.us', short: 'AAPL',  name: 'Apple Inc.',          isin: 'US0378331005', market: 'NASDAQ' },
-                  { symbol: 'MSFT',    stooq: 'msft.us', short: 'MSFT',  name: 'Microsoft Corp.',     isin: 'US5949181045', market: 'NASDAQ' },
-                  { symbol: 'AMZN',    stooq: 'amzn.us', short: 'AMZN',  name: 'Amazon.com Inc.',     isin: 'US0231351067', market: 'NASDAQ' },
-                  { symbol: 'GOOGL',   stooq: 'googl.us',short: 'GOOGL', name: 'Alphabet Class A',    isin: 'US02079K3059', market: 'NASDAQ' },
-                  { symbol: 'META',    stooq: 'meta.us', short: 'META',  name: 'Meta Platforms',      isin: 'US30303M1027', market: 'NASDAQ' },
-                  { symbol: 'TSLA',    stooq: 'tsla.us', short: 'TSLA',  name: 'Tesla Inc.',          isin: 'US88160R1014', market: 'NASDAQ' },
-                  { symbol: 'AVGO',    stooq: 'avgo.us', short: 'AVGO',  name: 'Broadcom Inc.',       isin: 'US11135F1012', market: 'NASDAQ' },
-                  { symbol: 'AMD',     stooq: 'amd.us',  short: 'AMD',   name: 'Advanced Micro Dev.', isin: 'US0079031078', market: 'NASDAQ' },
-                  { symbol: 'INTC',    stooq: 'intc.us', short: 'INTC',  name: 'Intel Corp.',         isin: 'US4581401001', market: 'NASDAQ' },
-                  { symbol: 'PLTR',    stooq: 'pltr.us', short: 'PLTR',  name: 'Palantir Tech.',      isin: 'US69608A1088', market: 'NASDAQ' },
-                  { symbol: 'MSTR',    stooq: 'mstr.us', short: 'MSTR',  name: 'Strategy (MicroStr)', isin: 'US5949724083', market: 'NASDAQ' },
-                  { symbol: 'COIN',    stooq: 'coin.us', short: 'COIN',  name: 'Coinbase Global',     isin: 'US19260Q1076', market: 'NASDAQ' },
-                  { symbol: 'NFLX',    stooq: 'nflx.us', short: 'NFLX',  name: 'Netflix Inc.',        isin: 'US64110L1061', market: 'NASDAQ' },
-                  { symbol: 'LLY',     stooq: 'lly.us',  short: 'LLY',   name: 'Eli Lilly & Co.',     isin: 'US5324571083', market: 'NYSE' },
-                  { symbol: 'NVO',     stooq: 'nvo.us',  short: 'NVO',   name: 'Novo Nordisk ADR',    isin: 'US6701002056', market: 'NYSE' },
-                  { symbol: 'JPM',     stooq: 'jpm.us',  short: 'JPM',   name: 'JPMorgan Chase',      isin: 'US46625H1005', market: 'NYSE' },
-                  { symbol: 'V',       stooq: 'v.us',    short: 'V',     name: 'Visa Inc.',           isin: 'US92826C8394', market: 'NYSE' },
-                  { symbol: 'BRK-B',   stooq: 'brk-b.us',short: 'BRK.B', name: 'Berkshire Hathaway',  isin: 'US0846707026', market: 'NYSE' },
-                  { symbol: 'XOM',     stooq: 'xom.us',  short: 'XOM',   name: 'Exxon Mobil Corp.',   isin: 'US30231G1022', market: 'NYSE' },
-                  { symbol: 'UNH',     stooq: 'unh.us',  short: 'UNH',   name: 'UnitedHealth Group',  isin: 'US91324P1021', market: 'NYSE' },
-                  { symbol: 'BA',      stooq: 'ba.us',   short: 'BA',    name: 'Boeing Co.',          isin: 'US0970231058', market: 'NYSE' },
-                  { symbol: 'NKE',     stooq: 'nke.us',  short: 'NKE',   name: 'Nike Inc.',           isin: 'US6541061031', market: 'NYSE' },
-                  { symbol: 'DIS',     stooq: 'dis.us',  short: 'DIS',   name: 'Walt Disney Co.',     isin: 'US2546871060', market: 'NYSE' },
-                  { symbol: 'PYPL',    stooq: 'pypl.us', short: 'PYPL',  name: 'PayPal Holdings',     isin: 'US70450Y1038', market: 'NASDAQ' },
-                  { symbol: 'MRNA',    stooq: 'mrna.us', short: 'MRNA',  name: 'Moderna Inc.',        isin: 'US60770K1079', market: 'NASDAQ' },
-                  { symbol: 'PFE',     stooq: 'pfe.us',  short: 'PFE',   name: 'Pfizer Inc.',         isin: 'US7170811035', market: 'NYSE' },
-                  { symbol: 'KO',      stooq: 'ko.us',   short: 'KO',    name: 'Coca-Cola Co.',       isin: 'US1912161007', market: 'NYSE' },
-                  { symbol: 'BABA',    stooq: 'baba.us', short: 'BABA',  name: 'Alibaba Group ADR',   isin: 'US01609W1027', market: 'NYSE' },
-                  { symbol: 'TSM',     stooq: 'tsm.us',  short: 'TSMC',  name: 'Taiwan Semicond.',    isin: 'US8740391003', market: 'NYSE' },
-                  { symbol: 'COST',    stooq: 'cost.us', short: 'COST',  name: 'Costco Wholesale',    isin: 'US22160K1051', market: 'NASDAQ' },
-                  { symbol: 'JNJ',     stooq: 'jnj.us',  short: 'JNJ',   name: 'Johnson & Johnson',   isin: 'US4781601046', market: 'NYSE' },
-                  { symbol: 'ASML.AS', stooq: 'asml.nl', short: 'ASML',  name: 'ASML Holding',        isin: 'NL0010273215', market: 'EURONEXT' },
-                  { symbol: 'MC.PA',   stooq: 'mc.fr',   short: 'LVMH',  name: 'LVMH Moët Hennessy',  isin: 'FR0000121014', market: 'EURONEXT' },
-                  { symbol: 'RMS.PA',  stooq: 'rms.fr',  short: 'RMS',   name: 'Hermès Intl.',        isin: 'FR0000052292', market: 'EURONEXT' },
-                  { symbol: 'AIR.PA',  stooq: 'air.fr',  short: 'AIR',   name: 'Airbus SE',           isin: 'NL0000235190', market: 'EURONEXT' },
-                  { symbol: 'SAP.DE',  stooq: 'sap.de',  short: 'SAP',   name: 'SAP SE',              isin: 'DE0007164600', market: 'XETRA' },
-                  { symbol: 'SIE.DE',  stooq: 'sie.de',  short: 'SIE',   name: 'Siemens AG',          isin: 'DE0007236101', market: 'XETRA' },
-                  { symbol: 'ALV.DE',  stooq: 'alv.de',  short: 'ALV',   name: 'Allianz SE',          isin: 'DE0008404005', market: 'XETRA' },
-                  { symbol: 'RHM.DE',  stooq: 'rhm.de',  short: 'RHM',   name: 'Rheinmetall AG',      isin: 'DE0007030009', market: 'XETRA' },
-                  { symbol: 'VOW3.DE', stooq: 'vow3.de', short: 'VOW3',  name: 'Volkswagen Pref.',    isin: 'DE0007664039', market: 'XETRA' },
-                  { symbol: 'ITX.MC',  stooq: 'itx.es',  short: 'ITX',   name: 'Inditex',             isin: 'ES0148396007', market: 'BME' },
-                  { symbol: 'SAN.MC',  stooq: 'san.es',  short: 'SAN',   name: 'Banco Santander',     isin: 'ES0113900J37', market: 'BME' },
-                  { symbol: 'BBVA.MC', stooq: 'bbva.es', short: 'BBVA',  name: 'BBVA',                isin: 'ES0113211835', market: 'BME' },
-                  { symbol: 'CABK.MC', stooq: 'cabk.es', short: 'CABK',  name: 'CaixaBank S.A.',      isin: 'ES0140609019', market: 'BME' },
-                  { symbol: 'IBE.MC',  stooq: 'ibe.es',  short: 'IBE',   name: 'Iberdrola',           isin: 'ES0144580Y14', market: 'BME' },
-                  { symbol: 'AMS.MC',  stooq: 'ams.es',  short: 'AMS',   name: 'Amadeus IT Group',    isin: 'ES0109067019', market: 'BME' },
-                  { symbol: 'REP.MC',  stooq: 'rep.es',  short: 'REP',   name: 'Repsol S.A.',         isin: 'ES0173516115', market: 'BME' },
-                  { symbol: 'TEF.MC',  stooq: 'tef.es',  short: 'TEF',   name: 'Telefónica S.A.',     isin: 'ES0178430E18', market: 'BME' }
+                  { symbol: 'NVDA',    short: 'NVDA',  name: 'NVIDIA Corp.',        isin: 'US67066G1040', market: 'NASDAQ' },
+                  { symbol: 'AAPL',    short: 'AAPL',  name: 'Apple Inc.',          isin: 'US0378331005', market: 'NASDAQ' },
+                  { symbol: 'MSFT',    short: 'MSFT',  name: 'Microsoft Corp.',     isin: 'US5949181045', market: 'NASDAQ' },
+                  { symbol: 'AMZN',    short: 'AMZN',  name: 'Amazon.com Inc.',     isin: 'US0231351067', market: 'NASDAQ' },
+                  { symbol: 'GOOGL',   short: 'GOOGL', name: 'Alphabet Class A',    isin: 'US02079K3059', market: 'NASDAQ' },
+                  { symbol: 'META',    short: 'META',  name: 'Meta Platforms',      isin: 'US30303M1027', market: 'NASDAQ' },
+                  { symbol: 'TSLA',    short: 'TSLA',  name: 'Tesla Inc.',          isin: 'US88160R1014', market: 'NASDAQ' },
+                  { symbol: 'AVGO',    short: 'AVGO',  name: 'Broadcom Inc.',       isin: 'US11135F1012', market: 'NASDAQ' },
+                  { symbol: 'AMD',     short: 'AMD',   name: 'Advanced Micro Dev.', isin: 'US0079031078', market: 'NASDAQ' },
+                  { symbol: 'INTC',    short: 'INTC',  name: 'Intel Corp.',         isin: 'US4581401001', market: 'NASDAQ' },
+                  { symbol: 'PLTR',    short: 'PLTR',  name: 'Palantir Tech.',      isin: 'US69608A1088', market: 'NASDAQ' },
+                  { symbol: 'MSTR',    short: 'MSTR',  name: 'Strategy (MicroStr)', isin: 'US5949724083', market: 'NASDAQ' },
+                  { symbol: 'COIN',    short: 'COIN',  name: 'Coinbase Global',     isin: 'US19260Q1076', market: 'NASDAQ' },
+                  { symbol: 'NFLX',    short: 'NFLX',  name: 'Netflix Inc.',        isin: 'US64110L1061', market: 'NASDAQ' },
+                  { symbol: 'LLY',     short: 'LLY',   name: 'Eli Lilly & Co.',     isin: 'US5324571083', market: 'NYSE' },
+                  { symbol: 'NVO',     short: 'NVO',   name: 'Novo Nordisk ADR',    isin: 'US6701002056', market: 'NYSE' },
+                  { symbol: 'JPM',     short: 'JPM',   name: 'JPMorgan Chase',      isin: 'US46625H1005', market: 'NYSE' },
+                  { symbol: 'V',       short: 'V',     name: 'Visa Inc.',           isin: 'US92826C8394', market: 'NYSE' },
+                  { symbol: 'BRK-B',   short: 'BRK.B', name: 'Berkshire Hathaway',  isin: 'US0846707026', market: 'NYSE' },
+                  { symbol: 'XOM',     short: 'XOM',   name: 'Exxon Mobil Corp.',   isin: 'US30231G1022', market: 'NYSE' },
+                  { symbol: 'UNH',     short: 'UNH',   name: 'UnitedHealth Group',  isin: 'US91324P1021', market: 'NYSE' },
+                  { symbol: 'BA',      short: 'BA',    name: 'Boeing Co.',          isin: 'US0970231058', market: 'NYSE' },
+                  { symbol: 'NKE',     short: 'NKE',   name: 'Nike Inc.',           isin: 'US6541061031', market: 'NYSE' },
+                  { symbol: 'DIS',     short: 'DIS',   name: 'Walt Disney Co.',     isin: 'US2546871060', market: 'NYSE' },
+                  { symbol: 'PYPL',    short: 'PYPL',  name: 'PayPal Holdings',     isin: 'US70450Y1038', market: 'NASDAQ' },
+                  { symbol: 'MRNA',    short: 'MRNA',  name: 'Moderna Inc.',        isin: 'US60770K1079', market: 'NASDAQ' },
+                  { symbol: 'PFE',     short: 'PFE',   name: 'Pfizer Inc.',         isin: 'US7170811035', market: 'NYSE' },
+                  { symbol: 'KO',      short: 'KO',    name: 'Coca-Cola Co.',       isin: 'US1912161007', market: 'NYSE' },
+                  { symbol: 'BABA',    short: 'BABA',  name: 'Alibaba Group ADR',   isin: 'US01609W1027', market: 'NYSE' },
+                  { symbol: 'TSM',     short: 'TSMC',  name: 'Taiwan Semicond.',    isin: 'US8740391003', market: 'NYSE' },
+                  { symbol: 'COST',    short: 'COST',  name: 'Costco Wholesale',    isin: 'US22160K1051', market: 'NASDAQ' },
+                  { symbol: 'JNJ',     short: 'JNJ',   name: 'Johnson & Johnson',   isin: 'US4781601046', market: 'NYSE' },
+                  { symbol: 'ASML.AS', short: 'ASML',  name: 'ASML Holding',        isin: 'NL0010273215', market: 'EURONEXT' },
+                  { symbol: 'MC.PA',   short: 'LVMH',  name: 'LVMH Moët Hennessy',  isin: 'FR0000121014', market: 'EURONEXT' },
+                  { symbol: 'RMS.PA',  short: 'RMS',   name: 'Hermès Intl.',        isin: 'FR0000052292', market: 'EURONEXT' },
+                  { symbol: 'AIR.PA',  short: 'AIR',   name: 'Airbus SE',           isin: 'NL0000235190', market: 'EURONEXT' },
+                  { symbol: 'SAP.DE',  short: 'SAP',   name: 'SAP SE',              isin: 'DE0007164600', market: 'XETRA' },
+                  { symbol: 'SIE.DE',  short: 'SIE',   name: 'Siemens AG',          isin: 'DE0007236101', market: 'XETRA' },
+                  { symbol: 'ALV.DE',  short: 'ALV',   name: 'Allianz SE',          isin: 'DE0008404005', market: 'XETRA' },
+                  { symbol: 'RHM.DE',  short: 'RHM',   name: 'Rheinmetall AG',      isin: 'DE0007030009', market: 'XETRA' },
+                  { symbol: 'VOW3.DE', short: 'VOW3',  name: 'Volkswagen Pref.',    isin: 'DE0007664039', market: 'XETRA' },
+                  { symbol: 'ITX.MC',  short: 'ITX',   name: 'Inditex',             isin: 'ES0148396007', market: 'BME' },
+                  { symbol: 'SAN.MC',  short: 'SAN',   name: 'Banco Santander',     isin: 'ES0113900J37', market: 'BME' },
+                  { symbol: 'BBVA.MC', short: 'BBVA',  name: 'BBVA',                isin: 'ES0113211835', market: 'BME' },
+                  { symbol: 'CABK.MC', short: 'CABK',  name: 'CaixaBank S.A.',      isin: 'ES0140609019', market: 'BME' },
+                  { symbol: 'IBE.MC',  short: 'IBE',   name: 'Iberdrola',           isin: 'ES0144580Y14', market: 'BME' },
+                  { symbol: 'AMS.MC',  short: 'AMS',   name: 'Amadeus IT Group',    isin: 'ES0109067019', market: 'BME' },
+                  { symbol: 'REP.MC',  short: 'REP',   name: 'Repsol S.A.',         isin: 'ES0173516115', market: 'BME' },
+                  { symbol: 'TEF.MC',  short: 'TEF',   name: 'Telefónica S.A.',     isin: 'ES0178430E18', market: 'BME' }
                 ]
               },
 
@@ -3777,50 +3784,50 @@
                 feedLabel: 'XETRA UCITS·NYSE ARCA',
                 engine: 'equity',
                 assets: [
-                  { symbol: 'VWCE.DE', stooq: 'vwce.de', short: 'VWCE', name: 'Vanguard FTSE All-World',  isin: 'IE00BK5BQT80', market: 'XETRA' },
-                  { symbol: 'EUNL.DE', stooq: 'eunl.de', short: 'EUNL', name: 'iShares Core MSCI World',  isin: 'IE00B4L5Y983', market: 'XETRA' },
-                  { symbol: 'SXR8.DE', stooq: 'sxr8.de', short: 'SXR8', name: 'iShares Core S&P 500',     isin: 'IE00B5BMR087', market: 'XETRA' },
-                  { symbol: 'SXRV.DE', stooq: 'sxrv.de', short: 'SXRV', name: 'iShares Nasdaq 100 UCITS', isin: 'IE00B53SZB19', market: 'XETRA' },
-                  { symbol: 'IS3N.DE', stooq: 'is3n.de', short: 'IS3N', name: 'iShares Core MSCI EM IMI', isin: 'IE00BKM4GZ66', market: 'XETRA' },
-                  { symbol: 'IUSN.DE', stooq: 'iusn.de', short: 'IUSN', name: 'iShares MSCI World Small', isin: 'IE00BF4RFH31', market: 'XETRA' },
-                  { symbol: 'QDVE.DE', stooq: 'qdve.de', short: 'QDVE', name: 'iShares S&P 500 IT Sec.',  isin: 'IE00B3WJKG14', market: 'XETRA' },
-                  { symbol: 'VVSM.DE', stooq: 'vvsm.de', short: 'VVSM', name: 'VanEck Semiconductor',     isin: 'IE00BMC38736', market: 'XETRA' },
-                  { symbol: 'ZPRV.DE', stooq: 'zprv.de', short: 'ZPRV', name: 'SPDR USA Small Cap Value', isin: 'IE00BSPLC413', market: 'XETRA' },
-                  { symbol: 'EXSA.DE', stooq: 'exsa.de', short: 'EXSA', name: 'iShares STOXX Europe 600', isin: 'DE0002635307', market: 'XETRA' },
-                  { symbol: '4GLD.DE', stooq: '4gld.de', short: '4GLD', name: 'Xetra-Gold Físico',        isin: 'DE000A0S9GB0', market: 'XETRA' },
-                  { symbol: 'EUNA.DE', stooq: 'euna.de', short: 'EUNA', name: 'iShares Global Agg Bond',  isin: 'IE00BDBRDM35', market: 'XETRA' },
-                  { symbol: 'IS04.DE', stooq: 'is04.de', short: 'IS04', name: 'iShares $ Treasury 20+Y',  isin: 'IE00BSKRJZ44', market: 'XETRA' },
-                  { symbol: 'IUSQ.DE', stooq: 'iusq.de', short: 'IUSQ', name: 'iShares MSCI ACWI',        isin: 'IE00B6R52259', market: 'XETRA' },
-                  { symbol: 'XDWT.DE', stooq: 'xdwt.de', short: 'XDWT', name: 'Xtrackers MSCI World IT',  isin: 'IE00BM67HT60', market: 'XETRA' },
-                  { symbol: 'VGWD.DE', stooq: 'vgwd.de', short: 'VGWD', name: 'Vanguard High Div Yield',  isin: 'IE00B8GKDB10', market: 'XETRA' },
-                  { symbol: 'XEON.DE', stooq: 'xeon.de', short: 'XEON', name: 'Xtrackers EUR Monetario',  isin: 'LU0290358497', market: 'XETRA' },
-                  { symbol: 'VUAA.DE', stooq: 'vuaa.de', short: 'VUAA', name: 'Vanguard S&P 500 Acc',     isin: 'IE00BFMXXD54', market: 'XETRA' },
-                  { symbol: 'DFEN.DE', stooq: 'dfen.de', short: 'DFEN', name: 'VanEck Defense UCITS',     isin: 'IE000YYE6WK5', market: 'XETRA' },
-                  { symbol: 'PPFB.DE', stooq: 'ppfb.de', short: 'PPFB', name: 'iShares Physical Gold',    isin: 'IE00B4ND3602', market: 'XETRA' },
-                  { symbol: 'SPY',     stooq: 'spy.us',  short: 'SPY',  name: 'SPDR S&P 500 ETF',         isin: 'US78462F1030', market: 'ARCA' },
-                  { symbol: 'QQQ',     stooq: 'qqq.us',  short: 'QQQ',  name: 'Invesco QQQ Nasdaq 100',   isin: 'US46090E1038', market: 'NASDAQ' },
-                  { symbol: 'IWM',     stooq: 'iwm.us',  short: 'IWM',  name: 'iShares Russell 2000',     isin: 'US4642876555', market: 'ARCA' },
-                  { symbol: 'SMH',     stooq: 'smh.us',  short: 'SMH',  name: 'VanEck Semiconductor US',  isin: 'US92189F6761', market: 'NASDAQ' },
-                  { symbol: 'ARKK',    stooq: 'arkk.us', short: 'ARKK', name: 'ARK Innovation ETF',       isin: 'US00214Q1040', market: 'ARCA' },
-                  { symbol: 'TLT',     stooq: 'tlt.us',  short: 'TLT',  name: 'iShares 20+Y Treasury',    isin: 'US4642874329', market: 'NASDAQ' },
-                  { symbol: 'HYG',     stooq: 'hyg.us',  short: 'HYG',  name: 'iShares High Yield Corp',  isin: 'US4642885135', market: 'ARCA' },
-                  { symbol: 'GLD',     stooq: 'gld.us',  short: 'GLD',  name: 'SPDR Gold Shares',         isin: 'US78463V1070', market: 'ARCA' },
-                  { symbol: 'SLV',     stooq: 'slv.us',  short: 'SLV',  name: 'iShares Silver Trust',     isin: 'US46428Q1094', market: 'ARCA' },
-                  { symbol: 'XLE',     stooq: 'xle.us',  short: 'XLE',  name: 'Energy Select Sector',     isin: 'US81369Y5069', market: 'ARCA' },
-                  { symbol: 'XLF',     stooq: 'xlf.us',  short: 'XLF',  name: 'Financial Select Sector',  isin: 'US81369Y6059', market: 'ARCA' },
-                  { symbol: 'XLV',     stooq: 'xlv.us',  short: 'XLV',  name: 'Health Care Sector',       isin: 'US81369Y2090', market: 'ARCA' },
-                  { symbol: 'XBI',     stooq: 'xbi.us',  short: 'XBI',  name: 'SPDR S&P Biotech',         isin: 'US78464A8707', market: 'ARCA' },
-                  { symbol: 'VNQ',     stooq: 'vnq.us',  short: 'VNQ',  name: 'Vanguard Real Estate',     isin: 'US9229085538', market: 'ARCA' },
-                  { symbol: 'TAN',     stooq: 'tan.us',  short: 'TAN',  name: 'Invesco Solar ETF',        isin: 'US46138G7060', market: 'ARCA' },
-                  { symbol: 'ICLN',    stooq: 'icln.us', short: 'ICLN', name: 'iShares Clean Energy',     isin: 'US4642882249', market: 'NASDAQ' },
-                  { symbol: 'FXI',     stooq: 'fxi.us',  short: 'FXI',  name: 'iShares China Large-Cap',  isin: 'US4642871846', market: 'ARCA' },
-                  { symbol: 'KWEB',    stooq: 'kweb.us', short: 'KWEB', name: 'KraneShares China Tech',   isin: 'US5007673065', market: 'ARCA' },
-                  { symbol: 'EWZ',     stooq: 'ewz.us',  short: 'EWZ',  name: 'iShares MSCI Brazil',      isin: 'US4642864007', market: 'ARCA' },
-                  { symbol: 'EWJ',     stooq: 'ewj.us',  short: 'EWJ',  name: 'iShares MSCI Japan',       isin: 'US46434G8220', market: 'ARCA' },
-                  { symbol: 'INDA',    stooq: 'inda.us', short: 'INDA', name: 'iShares MSCI India',       isin: 'US46429B5984', market: 'BATS' },
-                  { symbol: 'EWP',     stooq: 'ewp.us',  short: 'EWP',  name: 'iShares MSCI Spain',       isin: 'US4642867646', market: 'ARCA' },
-                  { symbol: 'ARGT',    stooq: 'argt.us', short: 'ARGT', name: 'Global X MSCI Argentina',  isin: 'US37950E2596', market: 'ARCA' },
-                  { symbol: 'TUR',     stooq: 'tur.us',  short: 'TUR',  name: 'iShares MSCI Turkey',      isin: 'US4642867158', market: 'NASDAQ' }
+                  { symbol: 'VWCE.DE', short: 'VWCE', name: 'Vanguard FTSE All-World',  isin: 'IE00BK5BQT80', market: 'XETRA' },
+                  { symbol: 'EUNL.DE', short: 'EUNL', name: 'iShares Core MSCI World',  isin: 'IE00B4L5Y983', market: 'XETRA' },
+                  { symbol: 'SXR8.DE', short: 'SXR8', name: 'iShares Core S&P 500',     isin: 'IE00B5BMR087', market: 'XETRA' },
+                  { symbol: 'SXRV.DE', short: 'SXRV', name: 'iShares Nasdaq 100 UCITS', isin: 'IE00B53SZB19', market: 'XETRA' },
+                  { symbol: 'IS3N.DE', short: 'IS3N', name: 'iShares Core MSCI EM IMI', isin: 'IE00BKM4GZ66', market: 'XETRA' },
+                  { symbol: 'IUSN.DE', short: 'IUSN', name: 'iShares MSCI World Small', isin: 'IE00BF4RFH31', market: 'XETRA' },
+                  { symbol: 'QDVE.DE', short: 'QDVE', name: 'iShares S&P 500 IT Sec.',  isin: 'IE00B3WJKG14', market: 'XETRA' },
+                  { symbol: 'VVSM.DE', short: 'VVSM', name: 'VanEck Semiconductor',     isin: 'IE00BMC38736', market: 'XETRA' },
+                  { symbol: 'ZPRV.DE', short: 'ZPRV', name: 'SPDR USA Small Cap Value', isin: 'IE00BSPLC413', market: 'XETRA' },
+                  { symbol: 'EXSA.DE', short: 'EXSA', name: 'iShares STOXX Europe 600', isin: 'DE0002635307', market: 'XETRA' },
+                  { symbol: '4GLD.DE', short: '4GLD', name: 'Xetra-Gold Físico',        isin: 'DE000A0S9GB0', market: 'XETRA' },
+                  { symbol: 'EUNA.DE', short: 'EUNA', name: 'iShares Global Agg Bond',  isin: 'IE00BDBRDM35', market: 'XETRA' },
+                  { symbol: 'IS04.DE', short: 'IS04', name: 'iShares $ Treasury 20+Y',  isin: 'IE00BSKRJZ44', market: 'XETRA' },
+                  { symbol: 'IUSQ.DE', short: 'IUSQ', name: 'iShares MSCI ACWI',        isin: 'IE00B6R52259', market: 'XETRA' },
+                  { symbol: 'XDWT.DE', short: 'XDWT', name: 'Xtrackers MSCI World IT',  isin: 'IE00BM67HT60', market: 'XETRA' },
+                  { symbol: 'VGWD.DE', short: 'VGWD', name: 'Vanguard High Div Yield',  isin: 'IE00B8GKDB10', market: 'XETRA' },
+                  { symbol: 'XEON.DE', short: 'XEON', name: 'Xtrackers EUR Monetario',  isin: 'LU0290358497', market: 'XETRA' },
+                  { symbol: 'VUAA.DE', short: 'VUAA', name: 'Vanguard S&P 500 Acc',     isin: 'IE00BFMXXD54', market: 'XETRA' },
+                  { symbol: 'DFEN.DE', short: 'DFEN', name: 'VanEck Defense UCITS',     isin: 'IE000YYE6WK5', market: 'XETRA' },
+                  { symbol: 'PPFB.DE', short: 'PPFB', name: 'iShares Physical Gold',    isin: 'IE00B4ND3602', market: 'XETRA' },
+                  { symbol: 'SPY',     short: 'SPY',  name: 'SPDR S&P 500 ETF',         isin: 'US78462F1030', market: 'ARCA' },
+                  { symbol: 'QQQ',     short: 'QQQ',  name: 'Invesco QQQ Nasdaq 100',   isin: 'US46090E1038', market: 'NASDAQ' },
+                  { symbol: 'IWM',     short: 'IWM',  name: 'iShares Russell 2000',     isin: 'US4642876555', market: 'ARCA' },
+                  { symbol: 'SMH',     short: 'SMH',  name: 'VanEck Semiconductor US',  isin: 'US92189F6761', market: 'NASDAQ' },
+                  { symbol: 'ARKK',    short: 'ARKK', name: 'ARK Innovation ETF',       isin: 'US00214Q1040', market: 'ARCA' },
+                  { symbol: 'TLT',     short: 'TLT',  name: 'iShares 20+Y Treasury',    isin: 'US4642874329', market: 'NASDAQ' },
+                  { symbol: 'HYG',     short: 'HYG',  name: 'iShares High Yield Corp',  isin: 'US4642885135', market: 'ARCA' },
+                  { symbol: 'GLD',     short: 'GLD',  name: 'SPDR Gold Shares',         isin: 'US78463V1070', market: 'ARCA' },
+                  { symbol: 'SLV',     short: 'SLV',  name: 'iShares Silver Trust',     isin: 'US46428Q1094', market: 'ARCA' },
+                  { symbol: 'XLE',     short: 'XLE',  name: 'Energy Select Sector',     isin: 'US81369Y5069', market: 'ARCA' },
+                  { symbol: 'XLF',     short: 'XLF',  name: 'Financial Select Sector',  isin: 'US81369Y6059', market: 'ARCA' },
+                  { symbol: 'XLV',     short: 'XLV',  name: 'Health Care Sector',       isin: 'US81369Y2090', market: 'ARCA' },
+                  { symbol: 'XBI',     short: 'XBI',  name: 'SPDR S&P Biotech',         isin: 'US78464A8707', market: 'ARCA' },
+                  { symbol: 'VNQ',     short: 'VNQ',  name: 'Vanguard Real Estate',     isin: 'US9229085538', market: 'ARCA' },
+                  { symbol: 'TAN',     short: 'TAN',  name: 'Invesco Solar ETF',        isin: 'US46138G7060', market: 'ARCA' },
+                  { symbol: 'ICLN',    short: 'ICLN', name: 'iShares Clean Energy',     isin: 'US4642882249', market: 'NASDAQ' },
+                  { symbol: 'FXI',     short: 'FXI',  name: 'iShares China Large-Cap',  isin: 'US4642871846', market: 'ARCA' },
+                  { symbol: 'KWEB',    short: 'KWEB', name: 'KraneShares China Tech',   isin: 'US5007673065', market: 'ARCA' },
+                  { symbol: 'EWZ',     short: 'EWZ',  name: 'iShares MSCI Brazil',      isin: 'US4642864007', market: 'ARCA' },
+                  { symbol: 'EWJ',     short: 'EWJ',  name: 'iShares MSCI Japan',       isin: 'US46434G8220', market: 'ARCA' },
+                  { symbol: 'INDA',    short: 'INDA', name: 'iShares MSCI India',       isin: 'US46429B5984', market: 'BATS' },
+                  { symbol: 'EWP',     short: 'EWP',  name: 'iShares MSCI Spain',       isin: 'US4642867646', market: 'ARCA' },
+                  { symbol: 'ARGT',    short: 'ARGT', name: 'Global X MSCI Argentina',  isin: 'US37950E2596', market: 'ARCA' },
+                  { symbol: 'TUR',     short: 'TUR',  name: 'iShares MSCI Turkey',      isin: 'US4642867158', market: 'NASDAQ' }
                 ]
               },
 
@@ -3889,9 +3896,7 @@
             };
             const TRANSPORTS = [
                 { id: 'custom', name: 'Tu proxy', read: asText, build: u => state.customProxy.includes('{url}') ? state.customProxy.replace('{url}', encodeURIComponent(u)) : state.customProxy + encodeURIComponent(u) },
-                { id: 'corsproxy', name: 'CorsProxy.io', read: asText, build: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u) },
                 { id: 'codetabs', name: 'CodeTabs', read: asText, build: u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
-                { id: 'corslol', name: 'CORS.lol', read: asText, build: u => 'https://api.cors.lol/?url=' + encodeURIComponent(u) },
                 { id: 'ao-raw', name: 'AllOrigins', read: asText, build: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
                 { id: 'ao-get', name: 'AllOrigins JSON', read: asContents, build: u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u) },
                 { id: 'ao-hex', name: 'AllOrigins Hexlet', read: asContents, build: u => 'https://allorigins.hexlet.app/get?url=' + encodeURIComponent(u) }
@@ -3989,7 +3994,7 @@
             }
             function fmtPct(v) {
                 if (!isNum(v)) return '--';
-                const d = Math.abs(v) >= 100 ? 0 : 1;
+                const d = Math.abs(v) >= 100 ? 0 : Math.abs(v) < 1 ? 2 : 1;
                 return (v > 0 ? '+' : '') + v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }) + '%';
             }
             const tone = v => !isNum(v) ? 'mt-mut' : v >= 0 ? 'mt-up' : 'mt-down';
@@ -4034,7 +4039,13 @@
             function setRef(a, tf, pts) {
                 const target = a.marketTime - TF_META[tf].days * DAY;
                 let ref = closestBefore(pts, target);
-                if (!ref && pts.length && pts[0].t - target <= TF_META[tf].days * DAY * 0.04) ref = pts[0];
+                if (tf === '1d') {
+                    // Hoy se compara con el cierre de la sesión anterior; exige velas diarias
+                    const n = pts.length;
+                    const daily = n >= 5 && pts[n - 1].t - pts[n - 5].t < 13 * DAY;
+                    ref = daily ? pts[a.marketTime - pts[n - 1].t < 0.99 * DAY ? n - 2 : n - 1] : null;
+                }
+                if (!ref && tf !== '1d' && pts.length && pts[0].t - target <= TF_META[tf].days * DAY * 0.04) ref = pts[0];
                 a.refs[tf] = ref ? ref.c : null;
                 a.refDates[tf] = ref ? ref.t : null;
                 a.returns[tf] = ref ? (a.price / ref.c - 1) * 100 : null;
@@ -4237,8 +4248,8 @@
                 if (state.selected === a.symbol) patchSheet(a);
             }
 
-            // --- Resto de grupos: archivo que GitHub actualiza cada media hora (.github/workflows/cotizaciones.yml).
-            // Si falta o es viejo: Yahoo por pasarela, con Stooq y Twelve Data de reserva
+            // --- Resto de grupos: archivo que GitHub actualiza cada pocos minutos (.github/workflows/cotizaciones.yml).
+            // Si falta o es viejo: Yahoo por pasarela, o Twelve Data con clave propia
             const DATA_URL = 'https://raw.githubusercontent.com/raulal00/invest/datos/';
             const SNAPSHOT_MAX_AGE = 12 * 3600000;
             const parseSpark = txt => {
@@ -4278,20 +4289,6 @@
                 return buildAsset(meta, catId, y.pts, y.price, y.mTime, y.hl, ms, 'Yahoo · ' + name, y.currency, y.exchange);
             };
 
-            async function fetchStooq(meta, catId) {
-                if (!meta.stooq) throw new Error('Sin ticker');
-                const { data, ms, t } = await viaProxies('https://stooq.com/q/d/l/?s=' + encodeURIComponent(meta.stooq) + '&i=w', txt => {
-                    const rows = txt.trim().split('\n').slice(1).slice(-170).map(l => l.split(',')).filter(c => Date.parse(c[0]) && parseFloat(c[4]) > 0);
-                    if (!/close/i.test(txt.slice(0, 80)) || rows.length < 4) throw new Error('Vacío');
-                    return rows;
-                });
-                const pts = data.map(c => ({ t: Date.parse(c[0]), c: parseFloat(c[4]) }));
-                const hl = data.map((c, i) => [parseFloat(c[2]) || pts[i].c, parseFloat(c[3]) || pts[i].c]);
-                const last = pts[pts.length - 1];
-                // Stooq no indica la unidad de los futuros ($ o ¢): se muestra sin símbolo
-                return buildAsset(meta, catId, pts, last.c, last.t, hl, ms, 'Stooq · ' + t.name, catId === 'commodities' ? '' : undefined);
-            }
-
             async function loadTwelveData(batch, catId, cs) {
                 const code = m => m.symbol.replace('.DE', ':XETR').replace('.MC', ':BME').replace('.PA', ':EPA').replace('.AS', ':AMS');
                 const t0 = performance.now();
@@ -4320,7 +4317,11 @@
                     const a = meta && buildAsset(meta, catId, r.w.map(point), r.p, r.t * 1000, null, ms, 'Yahoo Finance', r.c, r.x);
                     if (!a) return;
                     a.daily = r.d.map(point);
-                    ['1w', '1m', '3m'].forEach(tf => setRef(a, tf, a.daily));
+                    TF_ORDER.filter(isShortTf).forEach(tf => setRef(a, tf, a.daily));
+                    if (isNum(r.y)) {
+                        a.refs['1d'] = a.price / (1 + r.y / 100);
+                        a.returns['1d'] = r.y;
+                    }
                     [['1y', r.r1], ['3y', r.r3]].forEach(([tf, ref]) => {
                         a.refs[tf] = ref ? ref[1] : null;
                         a.refDates[tf] = ref ? ref[0] * 1000 : null;
@@ -4379,21 +4380,15 @@
                     await sleep(120);
                 }
 
-                // Recupera los que faltan uno a uno (o todo desde Stooq si Yahoo no responde)
-                const yahooWorks = fresh.size > 0;
-                const missing = yahooWorks ? pending().slice(0, 12) : pending().filter(m => m.stooq);
-                if (!yahooWorks) state.quarantine.clear();
+                // Recupera los que faltan uno a uno
+                const missing = fresh.size ? pending().slice(0, 12) : [];
                 let emptyRuns = 0;
                 for (let i = 0; i < missing.length && emptyRuns < 2; i += 3) {
                     const before = fresh.size;
                     await Promise.all(missing.slice(i, i + 3).map(async meta => {
                         try {
-                            let item = null;
-                            if (yahooWorks) {
-                                item = await viaProxies(chartUrl(meta.symbol, '5y', '1wk'), parseChart)
-                                    .then(({ data, ms, t }) => fromYahoo(meta, catId, data, ms, t.name)).catch(() => null);
-                            }
-                            add(item || await fetchStooq(meta, catId), 0);
+                            const { data, ms, t } = await viaProxies(chartUrl(meta.symbol, '5y', '1wk'), parseChart);
+                            add(fromYahoo(meta, catId, data, ms, t.name), 0);
                         } catch (_) { /* sin dato para este activo */ }
                     }));
                     emptyRuns = fresh.size > before ? 0 : emptyRuns + 1;
@@ -4453,7 +4448,10 @@
                 const cs = state.cats[catId];
                 restore(catId);
                 if (catId === state.cat) renderAll();
-                if (cs.status === 'loading') return;
+                if (cs.status === 'loading') {
+                    cs.again = cs.again || force;
+                    return;
+                }
                 if (force || Date.now() - cs.syncedAt > STALE_MS || !cs.items.size) {
                     if (force) state.quarantine.clear();
                     cs.status = 'loading';
@@ -4473,6 +4471,10 @@
                         cs.status = cs.items.size ? 'saved' : 'error';
                     }
                     cs.triedAt = Date.now();
+                    if (cs.again) {
+                        cs.again = false;
+                        return loadCategory(catId, true);
+                    }
                 } else if (cs.status !== 'ready') {
                     cs.status = 'ready';
                     cs.items.forEach(a => { a.stale = false; });
@@ -4524,6 +4526,7 @@
                 const busy = cs.status === 'loading' || cs.refining;
                 const total = UNIVERSES[state.cat].assets.length;
                 const view = busy ? ['sync', cs.refining ? 'Afinando' : cs.got + '/' + total]
+                    : cs.snapshotAt && Date.now() - cs.snapshotAt > OLD_MS ? ['old', 'Hace ' + Math.round((Date.now() - cs.snapshotAt) / 3600000) + ' h']
                     : cs.status === 'ready' ? ['ok', state.cat === 'crypto' && state.wsOn ? 'En vivo' : 'Al día']
                     : cs.status === 'saved' ? ['err', 'Guardado']
                     : cs.status === 'error' ? ['err', 'Sin datos'] : ['', '--'];
@@ -4554,7 +4557,7 @@
 
                 // Cada columna muestra solo lo que dice: a la izquierda lo que baja, a la derecha lo que sube
                 const down = list.filter(a => a.returns[tf] < 0).sort((a, b) => a.returns[tf] - b.returns[tf]);
-                const up = list.filter(a => a.returns[tf] >= 0).sort((a, b) => b.returns[tf] - a.returns[tf]);
+                const up = list.filter(a => a.returns[tf] > 0).sort((a, b) => b.returns[tf] - a.returns[tf]);
                 const label = TF_META[tf].label;
                 const sub = n => !list.length ? label : (n > TOP_N ? 'Top ' + TOP_N : n) + ' · ' + label;
                 $('mt-sub-down').textContent = sub(down.length);
@@ -4576,7 +4579,7 @@
                     return;
                 }
                 const fill = (el, rows, word) => {
-                    const max = Math.max(8, ...rows.slice(0, TOP_N).map(a => Math.abs(a.returns[tf])));
+                    const max = Math.max(0.5, ...rows.slice(0, TOP_N).map(a => Math.abs(a.returns[tf])));
                     setList(el, rows.length ? rows.slice(0, TOP_N).map((a, i) => rowHtml(a, i + 1, max)).join('')
                         : '<div class="mt-empty">' + (q ? 'Sin coincidencias' : 'Ningún activo ' + word + ' en ' + TF_META[tf].title) + '</div>');
                 };
@@ -4608,7 +4611,7 @@
             function reading(a, tf) {
                 const r = a.returns[tf];
                 const pos = tf === '3y' ? a.pos3y : a.pos52w;
-                const [crash, dip, rally, euph] = { '1w': [-10, -4, 6, 14], '1m': [-18, -8, 10, 24], '3m': [-25, -12, 18, 40], '1y': [-35, -15, 30, 70], '3y': [-45, -20, 60, 140] }[tf];
+                const [crash, dip, rally, euph] = { '1d': [-7, -3, 4, 9], '1w': [-10, -4, 6, 14], '1m': [-18, -8, 10, 24], '3m': [-25, -12, 18, 40], '1y': [-35, -15, 30, 70], '3y': [-45, -20, 60, 140] }[tf];
                 const inTf = fmtPct(r) + ' en ' + TF_META[tf].title;
                 const at = 'al ' + Math.round(pos) + '% de su rango';
                 if (!isNum(r)) return ['neut', 'Histórico parcial', 'No hay historia suficiente para valorar este plazo.'];
@@ -4730,7 +4733,7 @@
                     + line('Reloj', state.clockOffset === null ? 'Hora del dispositivo' : 'Verificado (' + (state.clockOffset / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' s)')
                     + line('Cripto en vivo', state.wsOn ? 'Conectado' : 'En espera')
                     + (cs.snapshotAt ? line('Archivo de GitHub', fmtDateTime(cs.snapshotAt), 'mt-up') : '')
-                    + '<div class="mt-field" style="margin-top:3px">Bolsa, ETFs y materias primas se renuevan cada media hora en días laborables. Cripto va en directo y los fondos publican un valor al día (variación con dividendos incluidos).</div>';
+                    + '<div class="mt-field" style="margin-top:3px">Bolsa, ETFs y materias primas se renuevan cada 10-20 minutos en días laborables. Cripto va en directo y los fondos publican un valor al día (variación con dividendos incluidos).</div>';
                 $('mt-net-nodes').innerHTML = TRANSPORTS.map(t => {
                     const log = state.log[t.id];
                     const [txt, cls] = log ? (log.ok ? ['OK · ' + log.ms + ' ms', 'mt-up'] : [log.detail, 'mt-down']) : [t.id === 'custom' && !state.customProxy ? 'Sin configurar' : 'En reserva', 'mt-mut'];

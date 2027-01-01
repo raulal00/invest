@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ['.github/**', 'index.html']
   schedule:
-    - cron: '11,41 6-22 * * 1-5'
+    - cron: '3-59/10 6-22 * * 1-5'
     - cron: '23 */6 * * 0,6'
 
 permissions:
