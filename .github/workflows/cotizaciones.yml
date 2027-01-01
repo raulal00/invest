@@ -1,0 +1,46 @@
+# Actualiza las cotizaciones de la página Mercados. Las guarda en la rama "datos"
+# (un único commit que se reemplaza), así no toca main ni vuelve a desplegar la web.
+name: Cotizaciones
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/**', 'index.html']
+  schedule:
+    - cron: '11,41 6-22 * * 1-5'
+    - cron: '23 */6 * * 0,6'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cotizaciones
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar cotizaciones
+        run: |
+          mkdir -p /tmp/antes
+          if git fetch --depth 1 origin datos; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          node .github/scripts/cotizaciones.mjs /tmp/datos /tmp/antes
+      - name: Publicar en la rama datos
+        run: |
+          cd /tmp/datos
+          git init -q -b datos
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Cotizaciones'
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos
+        env:
+          TOKEN: ${{ github.token }}
+      # GitHub apaga las tareas programadas tras 60 días sin actividad: esto la mantiene encendida
+      - name: Mantener activa la programación
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/cotizaciones.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
