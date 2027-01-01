@@ -10,20 +10,19 @@ const universes = new Function('return ' + source)();
 const DAY = 86400;
 const short = v => Number(v.toPrecision(7));
 
-async function download(symbol, interval = '1d') {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5y&interval=${interval}`;
+async function download(symbol) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5y&interval=1d`;
     for (let attempt = 0; ; attempt++) {
         try {
             const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const r = (await res.json()).chart.result[0];
-            // Algún futuro (p. ej. cacao) solo trae historia en velas semanales, fechadas al inicio de la semana
-            if (interval === '1d' && r.timestamp.length < 30) return await download(symbol, '1wk');
-            if (interval === '1wk') r.timestamp = r.timestamp.map(t => Math.min(t + 4.3 * DAY, Date.now() / 1000));
+            // A veces Yahoo responde con la historia truncada a un solo día: se vuelve a pedir
+            if (!(r.timestamp?.length >= 30)) throw new Error('historia truncada');
             return r;
         } catch (err) {
-            if (attempt === 2) throw err;
-            await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+            if (attempt === 5) throw err;
+            await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
         }
     }
 }
@@ -60,7 +59,7 @@ function summarize(symbol, r, adjusted) {
     return {
         s: symbol, c: meta.currency, x: meta.exchangeName, p, t,
         r1: ref(365), r3: ref(1095), h1: range(366), h3: range(1098),
-        sma: last200.length === 200 && r.meta.dataGranularity === '1d' ? short((p / (last200.reduce((s, b) => s + b.c, 0) / 200) - 1) * 100) : null,
+        sma: last200.length === 200 ? short((p / (last200.reduce((s, b) => s + b.c, 0) / 200) - 1) * 100) : null,
         vol: returns.length > 60 ? short(Math.sqrt(returns.reduce((s, x) => s + (x - mean) ** 2, 0) / (returns.length - 1) * 252) * 100) : null,
         w: weekly.map(pair), d: since(190).map(pair)
     };
