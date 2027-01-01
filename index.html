@@ -3606,7 +3606,7 @@
             };
             const isShortTf = tf => tf === '1d' || tf === '1w' || tf === '1m' || tf === '3m';
             const OLD_MS = 7.5 * 3600000;
-            const TOP_N = 20;
+            const TOP_N = 50;
             const STALE_MS = 5 * 60000;
             const AUTO_REFRESH_MS = 10 * 60000;
 
@@ -3615,7 +3615,7 @@
             // ------------------------------------------------------------------
             const UNIVERSES = {
               commodities: {
-                label: 'Materias Primas · Futuros Continuos y Físicos',
+                label: 'Materias Primas · Futuros, Físicos y Productores',
                 feedLabel: 'COMEX·NYMEX·ICE·CBOT',
                 engine: 'equity',
                 assets: [
@@ -3668,7 +3668,57 @@
                     { symbol: 'TINM.L', short: 'ESTAÑ', name: 'Estaño (ETC)', isin: 'JE00B2QY0H68', market: 'LSE' },
                     { symbol: 'HRC=F', short: 'AC.LA', name: 'Acero Laminado HRC', market: 'COMEX' },
                     { symbol: 'DC=F', short: 'LECHE', name: 'Leche Clase III', market: 'CME' },
-                    { symbol: 'CB=F', short: 'MANTE', name: 'Mantequilla', market: 'CME' }
+                    { symbol: 'CB=F', short: 'MANTE', name: 'Mantequilla', market: 'CME' },
+                    { symbol: 'CSC=F', short: 'QUESO', name: 'Queso Cheddar', market: 'CME' },
+                    { symbol: 'DY=F', short: 'SUERO', name: 'Suero Lácteo', market: 'CME' },
+                    { symbol: 'GNF=F', short: 'L.POL', name: 'Leche en Polvo', market: 'CME' },
+                    { symbol: 'LEAD.MI', short: 'PLOMO', name: 'Plomo (ETC)', market: 'MILAN' },
+                    { symbol: 'AUP=F', short: 'P.ALU', name: 'Prima Aluminio EE.UU.', market: 'COMEX' },
+                    { symbol: 'XME', short: 'MIN.U', name: 'Metales y Minería USA', market: 'ARCA' },
+                    { symbol: 'PICK', short: 'MIN.G', name: 'Mineras Globales', market: 'BATS' },
+                    { symbol: 'GNR', short: 'REC.N', name: 'Recursos Naturales', market: 'ARCA' },
+                    { symbol: 'WOOD', short: 'FORES', name: 'Forestales Globales', market: 'NASDAQ' },
+                    { symbol: 'GDXJ', short: 'ORO.J', name: 'Mineras Oro Junior', market: 'ARCA' },
+                    { symbol: 'SILJ', short: 'PLA.J', name: 'Mineras Plata Junior', market: 'ARCA' },
+                    { symbol: 'XOP', short: 'PETR.', name: 'Exploración Petróleo', market: 'ARCA' },
+                    { symbol: 'OIH', short: 'SERV.', name: 'Servicios Petroleros', market: 'ARCA' },
+                    { symbol: 'CRAK', short: 'REFIN', name: 'Refinerías Globales', market: 'ARCA' },
+                    { symbol: 'FCG', short: 'P.GAS', name: 'Productoras de Gas', market: 'ARCA' },
+                    { symbol: 'AMLP', short: 'OLEOD', name: 'Oleoductos EE.UU.', market: 'ARCA' },
+                    { symbol: 'SETM', short: 'M.CRI', name: 'Minerales Críticos', market: 'NASDAQ' },
+                    { symbol: 'BOAT', short: 'NAVIE', name: 'Navieras Globales', market: 'ARCA' },
+                    { symbol: 'FCX', short: 'FCX', name: 'Freeport-McMoRan', market: 'NYSE' },
+                    { symbol: 'NEM', short: 'NEM', name: 'Newmont', market: 'NYSE' },
+                    { symbol: 'B', short: 'B', name: 'Barrick Mining', market: 'NYSE' },
+                    { symbol: 'AEM', short: 'AEM', name: 'Agnico Eagle Mines', market: 'NYSE' },
+                    { symbol: 'WPM', short: 'WPM', name: 'Wheaton Precious', market: 'NYSE' },
+                    { symbol: 'FNV', short: 'FNV', name: 'Franco-Nevada', market: 'NYSE' },
+                    { symbol: 'RIO', short: 'RIO', name: 'Rio Tinto ADR', market: 'NYSE' },
+                    { symbol: 'BHP', short: 'BHP', name: 'BHP Group ADR', market: 'NYSE' },
+                    { symbol: 'VALE', short: 'VALE', name: 'Vale ADR', market: 'NYSE' },
+                    { symbol: 'SCCO', short: 'SCCO', name: 'Southern Copper', market: 'NYSE' },
+                    { symbol: 'TECK', short: 'TECK', name: 'Teck Resources', market: 'NYSE' },
+                    { symbol: 'CCJ', short: 'CCJ', name: 'Cameco (uranio)', market: 'NYSE' },
+                    { symbol: 'ALB', short: 'ALB', name: 'Albemarle (litio)', market: 'NYSE' },
+                    { symbol: 'SQM', short: 'SQM', name: 'SQM (litio)', market: 'NYSE' },
+                    { symbol: 'MP', short: 'MP', name: 'MP Materials', market: 'NYSE' },
+                    { symbol: 'NTR', short: 'NTR', name: 'Nutrien (potasa)', market: 'NYSE' },
+                    { symbol: 'MOS', short: 'MOS', name: 'Mosaic (fosfatos)', market: 'NYSE' },
+                    { symbol: 'CF', short: 'CF', name: 'CF Industries', market: 'NYSE' },
+                    { symbol: 'ADM', short: 'ADM', name: 'Archer Daniels M.', market: 'NYSE' },
+                    { symbol: 'BG', short: 'BG', name: 'Bunge Global', market: 'NYSE' },
+                    { symbol: 'NUE', short: 'NUE', name: 'Nucor (acero)', market: 'NYSE' },
+                    { symbol: 'MT.AS', short: 'MT', name: 'ArcelorMittal', market: 'EURONEXT' },
+                    { symbol: 'AA', short: 'AA', name: 'Alcoa (aluminio)', market: 'NYSE' },
+                    { symbol: 'STLD', short: 'STLD', name: 'Steel Dynamics', market: 'NASDAQ' },
+                    { symbol: 'CLF', short: 'CLF', name: 'Cleveland-Cliffs', market: 'NYSE' },
+                    { symbol: 'BTU', short: 'BTU', name: 'Peabody (carbón)', market: 'NYSE' },
+                    { symbol: 'HCC', short: 'HCC', name: 'Warrior Met Coal', market: 'NYSE' },
+                    { symbol: 'PAAS', short: 'PAAS', name: 'Pan American Silver', market: 'NYSE' },
+                    { symbol: 'HL', short: 'HL', name: 'Hecla Mining', market: 'NYSE' },
+                    { symbol: 'GFI', short: 'GFI', name: 'Gold Fields ADR', market: 'NYSE' },
+                    { symbol: 'KGC', short: 'KGC', name: 'Kinross Gold', market: 'NYSE' },
+                    { symbol: 'NDA.DE', short: 'NDA', name: 'Aurubis (cobre)', market: 'XETRA' }
                 ]
               },
 
@@ -3726,7 +3776,57 @@
                   { symbol: 'AMS.MC',  short: 'AMS',   name: 'Amadeus IT Group',    isin: 'ES0109067019', market: 'BME' },
                   { symbol: 'REP.MC',  short: 'REP',   name: 'Repsol S.A.',         isin: 'ES0173516115', market: 'BME' },
                   { symbol: 'TEF.MC',  short: 'TEF',   name: 'Telefónica S.A.',     isin: 'ES0178430E18', market: 'BME' },
-                    { symbol: 'ORCL', short: 'ORCL', name: 'Oracle Corp.', isin: 'US68389X1054', market: 'NYSE' }
+                    { symbol: 'ORCL', short: 'ORCL', name: 'Oracle Corp.', isin: 'US68389X1054', market: 'NYSE' },
+                    { symbol: 'WMT', short: 'WMT', name: 'Walmart Inc.', isin: 'US9311421039', market: 'NASDAQ' },
+                    { symbol: 'MA', short: 'MA', name: 'Mastercard', isin: 'US57636Q1040', market: 'NYSE' },
+                    { symbol: 'HD', short: 'HD', name: 'Home Depot', isin: 'US4370761029', market: 'NYSE' },
+                    { symbol: 'PG', short: 'PG', name: 'Procter & Gamble', isin: 'US7427181091', market: 'NYSE' },
+                    { symbol: 'ABBV', short: 'ABBV', name: 'AbbVie Inc.', isin: 'US00287Y1091', market: 'NYSE' },
+                    { symbol: 'MRK', short: 'MRK', name: 'Merck & Co.', isin: 'US58933Y1055', market: 'NYSE' },
+                    { symbol: 'CVX', short: 'CVX', name: 'Chevron Corp.', isin: 'US1667641005', market: 'NYSE' },
+                    { symbol: 'BAC', short: 'BAC', name: 'Bank of America', isin: 'US0605051046', market: 'NYSE' },
+                    { symbol: 'GS', short: 'GS', name: 'Goldman Sachs', isin: 'US38141G1040', market: 'NYSE' },
+                    { symbol: 'C', short: 'C', name: 'Citigroup', isin: 'US1729674242', market: 'NYSE' },
+                    { symbol: 'CRM', short: 'CRM', name: 'Salesforce', isin: 'US79466L3024', market: 'NYSE' },
+                    { symbol: 'ADBE', short: 'ADBE', name: 'Adobe Inc.', isin: 'US00724F1012', market: 'NASDAQ' },
+                    { symbol: 'CSCO', short: 'CSCO', name: 'Cisco Systems', isin: 'US17275R1023', market: 'NASDAQ' },
+                    { symbol: 'QCOM', short: 'QCOM', name: 'Qualcomm', isin: 'US7475251036', market: 'NASDAQ' },
+                    { symbol: 'MU', short: 'MU', name: 'Micron Technology', isin: 'US5951121038', market: 'NASDAQ' },
+                    { symbol: 'AMAT', short: 'AMAT', name: 'Applied Materials', isin: 'US0382221051', market: 'NASDAQ' },
+                    { symbol: 'IBM', short: 'IBM', name: 'IBM Corp.', isin: 'US4592001014', market: 'NYSE' },
+                    { symbol: 'ARM', short: 'ARM', name: 'Arm Holdings ADR', isin: 'US0420682058', market: 'NASDAQ' },
+                    { symbol: 'UBER', short: 'UBER', name: 'Uber Technologies', isin: 'US90353T1007', market: 'NYSE' },
+                    { symbol: 'ABNB', short: 'ABNB', name: 'Airbnb Inc.', isin: 'US0090661010', market: 'NASDAQ' },
+                    { symbol: 'SPOT', short: 'SPOT', name: 'Spotify', isin: 'LU1778762911', market: 'NYSE' },
+                    { symbol: 'SHOP', short: 'SHOP', name: 'Shopify Inc.', isin: 'CA82509L1076', market: 'NASDAQ' },
+                    { symbol: 'CRWD', short: 'CRWD', name: 'CrowdStrike', isin: 'US22788C1053', market: 'NASDAQ' },
+                    { symbol: 'PANW', short: 'PANW', name: 'Palo Alto Networks', isin: 'US6974351057', market: 'NASDAQ' },
+                    { symbol: 'MCD', short: 'MCD', name: 'McDonald\'s', isin: 'US5801351017', market: 'NYSE' },
+                    { symbol: 'SBUX', short: 'SBUX', name: 'Starbucks', isin: 'US8552441094', market: 'NASDAQ' },
+                    { symbol: 'PEP', short: 'PEP', name: 'PepsiCo', isin: 'US7134481081', market: 'NASDAQ' },
+                    { symbol: 'CAT', short: 'CAT', name: 'Caterpillar', isin: 'US1491231015', market: 'NYSE' },
+                    { symbol: 'GE', short: 'GE', name: 'GE Aerospace', isin: 'US3696043013', market: 'NYSE' },
+                    { symbol: 'OR.PA', short: 'OR', name: 'L\'Oréal', isin: 'FR0000120321', market: 'EURONEXT' },
+                    { symbol: 'TTE.PA', short: 'TTE', name: 'TotalEnergies', isin: 'FR0000120271', market: 'EURONEXT' },
+                    { symbol: 'SAN.PA', short: 'SANOFI', name: 'Sanofi', isin: 'FR0000120578', market: 'EURONEXT' },
+                    { symbol: 'BNP.PA', short: 'BNP', name: 'BNP Paribas', isin: 'FR0000131104', market: 'EURONEXT' },
+                    { symbol: 'SU.PA', short: 'SU', name: 'Schneider Electric', isin: 'FR0000121972', market: 'EURONEXT' },
+                    { symbol: 'DTE.DE', short: 'DTE', name: 'Deutsche Telekom', isin: 'DE0005557508', market: 'XETRA' },
+                    { symbol: 'BAS.DE', short: 'BAS', name: 'BASF SE', isin: 'DE000BASF111', market: 'XETRA' },
+                    { symbol: 'BAYN.DE', short: 'BAYN', name: 'Bayer AG', isin: 'DE000BAY0017', market: 'XETRA' },
+                    { symbol: 'BMW.DE', short: 'BMW', name: 'BMW AG', isin: 'DE0005190003', market: 'XETRA' },
+                    { symbol: 'MBG.DE', short: 'MBG', name: 'Mercedes-Benz', isin: 'DE0007100000', market: 'XETRA' },
+                    { symbol: 'ADS.DE', short: 'ADS', name: 'Adidas AG', isin: 'DE000A1EWWW0', market: 'XETRA' },
+                    { symbol: 'IFX.DE', short: 'IFX', name: 'Infineon', isin: 'DE0006231004', market: 'XETRA' },
+                    { symbol: 'ENR.DE', short: 'ENR', name: 'Siemens Energy', isin: 'DE000ENER6Y0', market: 'XETRA' },
+                    { symbol: 'INGA.AS', short: 'INGA', name: 'ING Groep', isin: 'NL0011821202', market: 'EURONEXT' },
+                    { symbol: 'AENA.MC', short: 'AENA', name: 'Aena', isin: 'ES0105046017', market: 'BME' },
+                    { symbol: 'FER.MC', short: 'FER', name: 'Ferrovial', isin: 'NL0015001FS8', market: 'BME' },
+                    { symbol: 'ACS.MC', short: 'ACS', name: 'ACS', isin: 'ES0167050915', market: 'BME' },
+                    { symbol: 'SAB.MC', short: 'SAB', name: 'Banco Sabadell', isin: 'ES0113860A34', market: 'BME' },
+                    { symbol: 'ELE.MC', short: 'ELE', name: 'Endesa', isin: 'ES0130670112', market: 'BME' },
+                    { symbol: 'IAG.MC', short: 'IAG', name: 'IAG (Iberia)', isin: 'ES0177542018', market: 'BME' },
+                    { symbol: 'CLNX.MC', short: 'CLNX', name: 'Cellnex Telecom', isin: 'ES0105066007', market: 'BME' }
                 ]
               },
 
@@ -3784,7 +3884,57 @@
                   { symbol: 'THETAUSDT', short: 'THETA', name: 'Theta Network',     market: 'SPOT' },
                   { symbol: 'EGLDUSDT',  short: 'EGLD',  name: 'MultiversX',        market: 'SPOT' },
                     { symbol: 'ZECUSDT', short: 'ZEC', name: 'Zcash', market: 'SPOT' },
-                    { symbol: 'TAOUSDT', short: 'TAO', name: 'Bittensor', market: 'SPOT' }
+                    { symbol: 'TAOUSDT', short: 'TAO', name: 'Bittensor', market: 'SPOT' },
+                    { symbol: 'HYPEUSDT', short: 'HYPE', name: 'Hyperliquid', market: 'SPOT' },
+                    { symbol: 'ENAUSDT', short: 'ENA', name: 'Ethena', market: 'SPOT' },
+                    { symbol: 'WLDUSDT', short: 'WLD', name: 'Worldcoin', market: 'SPOT' },
+                    { symbol: 'STRKUSDT', short: 'STRK', name: 'Starknet', market: 'SPOT' },
+                    { symbol: 'PUMPUSDT', short: 'PUMP', name: 'Pump.fun', market: 'SPOT' },
+                    { symbol: 'PAXGUSDT', short: 'PAXG', name: 'PAX Gold (oro)', market: 'SPOT' },
+                    { symbol: 'QNTUSDT', short: 'QNT', name: 'Quant', market: 'SPOT' },
+                    { symbol: 'ONDOUSDT', short: 'ONDO', name: 'Ondo Finance', market: 'SPOT' },
+                    { symbol: 'TRUMPUSDT', short: 'TRUMP', name: 'Official Trump', market: 'SPOT' },
+                    { symbol: 'ZROUSDT', short: 'ZRO', name: 'LayerZero', market: 'SPOT' },
+                    { symbol: 'ASTERUSDT', short: 'ASTER', name: 'Aster', market: 'SPOT' },
+                    { symbol: 'WLFIUSDT', short: 'WLFI', name: 'World Liberty Fin.', market: 'SPOT' },
+                    { symbol: 'XPLUSDT', short: 'XPL', name: 'Plasma', market: 'SPOT' },
+                    { symbol: 'PENGUUSDT', short: 'PENGU', name: 'Pudgy Penguins', market: 'SPOT' },
+                    { symbol: 'DASHUSDT', short: 'DASH', name: 'Dash', market: 'SPOT' },
+                    { symbol: 'POLUSDT', short: 'POL', name: 'Polygon', market: 'SPOT' },
+                    { symbol: 'ETHFIUSDT', short: 'ETHFI', name: 'Ether.fi', market: 'SPOT' },
+                    { symbol: 'RAYUSDT', short: 'RAY', name: 'Raydium', market: 'SPOT' },
+                    { symbol: 'PYTHUSDT', short: 'PYTH', name: 'Pyth Network', market: 'SPOT' },
+                    { symbol: 'WUSDT', short: 'W', name: 'Wormhole', market: 'SPOT' },
+                    { symbol: 'JUPUSDT', short: 'JUP', name: 'Jupiter', market: 'SPOT' },
+                    { symbol: 'SUSDT', short: 'S', name: 'Sonic', market: 'SPOT' },
+                    { symbol: 'SKYUSDT', short: 'SKY', name: 'Sky (ex-Maker)', market: 'SPOT' },
+                    { symbol: 'JSTUSDT', short: 'JST', name: 'JUST', market: 'SPOT' },
+                    { symbol: 'ZKUSDT', short: 'ZK', name: 'ZKsync', market: 'SPOT' },
+                    { symbol: 'PENDLEUSDT', short: 'PENDLE', name: 'Pendle', market: 'SPOT' },
+                    { symbol: 'CKBUSDT', short: 'CKB', name: 'Nervos Network', market: 'SPOT' },
+                    { symbol: 'VIRTUALUSDT', short: 'VIRTUAL', name: 'Virtuals Protocol', market: 'SPOT' },
+                    { symbol: 'EIGENUSDT', short: 'EIGEN', name: 'EigenLayer', market: 'SPOT' },
+                    { symbol: 'CFXUSDT', short: 'CFX', name: 'Conflux', market: 'SPOT' },
+                    { symbol: 'ETCUSDT', short: 'ETC', name: 'Ethereum Classic', market: 'SPOT' },
+                    { symbol: 'BATUSDT', short: 'BAT', name: 'Basic Attention', market: 'SPOT' },
+                    { symbol: 'MORPHOUSDT', short: 'MORPHO', name: 'Morpho', market: 'SPOT' },
+                    { symbol: 'BONKUSDT', short: 'BONK', name: 'Bonk', market: 'SPOT' },
+                    { symbol: 'BLURUSDT', short: 'BLUR', name: 'Blur', market: 'SPOT' },
+                    { symbol: 'ARUSDT', short: 'AR', name: 'Arweave', market: 'SPOT' },
+                    { symbol: 'JTOUSDT', short: 'JTO', name: 'Jito', market: 'SPOT' },
+                    { symbol: 'ZENUSDT', short: 'ZEN', name: 'Horizen', market: 'SPOT' },
+                    { symbol: 'KAIAUSDT', short: 'KAIA', name: 'Kaia', market: 'SPOT' },
+                    { symbol: 'MINAUSDT', short: 'MINA', name: 'Mina Protocol', market: 'SPOT' },
+                    { symbol: 'KAVAUSDT', short: 'KAVA', name: 'Kava', market: 'SPOT' },
+                    { symbol: 'LUNCUSDT', short: 'LUNC', name: 'Terra Classic', market: 'SPOT' },
+                    { symbol: 'WIFUSDT', short: 'WIF', name: 'dogwifhat', market: 'SPOT' },
+                    { symbol: 'APEUSDT', short: 'APE', name: 'ApeCoin', market: 'SPOT' },
+                    { symbol: 'ZILUSDT', short: 'ZIL', name: 'Zilliqa', market: 'SPOT' },
+                    { symbol: 'SYRUPUSDT', short: 'SYRUP', name: 'Maple (Syrup)', market: 'SPOT' },
+                    { symbol: 'GALAUSDT', short: 'GALA', name: 'Gala', market: 'SPOT' },
+                    { symbol: 'BERAUSDT', short: 'BERA', name: 'Berachain', market: 'SPOT' },
+                    { symbol: 'FLOKIUSDT', short: 'FLOKI', name: 'Floki', market: 'SPOT' },
+                    { symbol: 'ENJUSDT', short: 'ENJ', name: 'Enjin Coin', market: 'SPOT' }
                 ]
               },
 
@@ -3842,7 +3992,57 @@
                     { symbol: 'XAIX.DE', short: 'XAIX', name: 'Xtrackers IA y Big Data', isin: 'IE00BGV5VN51', market: 'XETRA' },
                     { symbol: 'NUKL.DE', short: 'NUKL', name: 'VanEck Uranio y Nuclear', isin: 'IE000M7V94E1', market: 'XETRA' },
                     { symbol: 'IBIT', short: 'IBIT', name: 'iShares Bitcoin Trust', isin: 'US46438F1012', market: 'NASDAQ' },
-                    { symbol: 'EWY', short: 'EWY', name: 'iShares MSCI South Korea', isin: 'US4642867729', market: 'ARCA' }
+                    { symbol: 'EWY', short: 'EWY', name: 'iShares MSCI South Korea', isin: 'US4642867729', market: 'ARCA' },
+                    { symbol: 'SPYI.DE', short: 'SPYI', name: 'SPDR MSCI ACWI IMI', isin: 'IE00B3YLTY66', market: 'XETRA' },
+                    { symbol: 'EUNK.DE', short: 'EUNK', name: 'iShares MSCI Europe', isin: 'IE00B4K48X80', market: 'XETRA' },
+                    { symbol: 'IS3Q.DE', short: 'IS3Q', name: 'iShares World Quality', isin: 'IE00BP3QZ601', market: 'XETRA' },
+                    { symbol: 'IS3R.DE', short: 'IS3R', name: 'iShares World Momentum', isin: 'IE00BP3QZ825', market: 'XETRA' },
+                    { symbol: 'IS3S.DE', short: 'IS3S', name: 'iShares World Value', isin: 'IE00BP3QZB59', market: 'XETRA' },
+                    { symbol: 'IQQ0.DE', short: 'IQQ0', name: 'iShares World Min Vol', isin: 'IE00B8FHGS14', market: 'XETRA' },
+                    { symbol: 'QDV5.DE', short: 'QDV5', name: 'iShares MSCI India €', isin: 'IE00BZCQB185', market: 'XETRA' },
+                    { symbol: '2B76.DE', short: '2B76', name: 'iShares Robótica', isin: 'IE00BYZK4552', market: 'XETRA' },
+                    { symbol: '2B78.DE', short: '2B78', name: 'iShares Innov. Salud', isin: 'IE00BYZK4776', market: 'XETRA' },
+                    { symbol: 'L0CK.DE', short: 'L0CK', name: 'iShares Ciberseguridad', isin: 'IE00BG0J4C88', market: 'XETRA' },
+                    { symbol: 'QDVF.DE', short: 'QDVF', name: 'iShares S&P Energía', isin: 'IE00B42NKQ00', market: 'XETRA' },
+                    { symbol: 'QDVG.DE', short: 'QDVG', name: 'iShares S&P Salud', isin: 'IE00B43HR379', market: 'XETRA' },
+                    { symbol: 'QDVH.DE', short: 'QDVH', name: 'iShares S&P Finanzas', isin: 'IE00B4JNQZ49', market: 'XETRA' },
+                    { symbol: 'EXV1.DE', short: 'EXV1', name: 'iShares Bancos Europa', isin: 'DE000A0F5UJ7', market: 'XETRA' },
+                    { symbol: 'EXH1.DE', short: 'EXH1', name: 'iShares Petróleo Europa', isin: 'DE000A0H08M3', market: 'XETRA' },
+                    { symbol: 'EXV3.DE', short: 'EXV3', name: 'iShares Tecno. Europa', isin: 'DE000A0H08Q4', market: 'XETRA' },
+                    { symbol: 'TDIV.AS', short: 'TDIV', name: 'VanEck Div. Leaders', isin: 'NL0011683594', market: 'EURONEXT' },
+                    { symbol: 'IQQP.DE', short: 'IQQP', name: 'iShares Inmob. Europa', isin: 'IE00B0M63284', market: 'XETRA' },
+                    { symbol: 'ZPRG.DE', short: 'ZPRG', name: 'SPDR Global Dividend', isin: 'IE00B9CQXS71', market: 'XETRA' },
+                    { symbol: 'SPYD.DE', short: 'SPYD', name: 'SPDR US Dividend', isin: 'IE00B6YX5D40', market: 'XETRA' },
+                    { symbol: 'IBCI.DE', short: 'IBCI', name: 'iShares € Inflación', isin: 'IE00B0M62X26', market: 'XETRA' },
+                    { symbol: 'IUSM.DE', short: 'IUSM', name: 'iShares $ Treasury 7-10', isin: 'IE00B1FZS798', market: 'XETRA' },
+                    { symbol: 'EUNH.DE', short: 'EUNH', name: 'iShares € Gobiernos', isin: 'IE00B4WXJJ64', market: 'XETRA' },
+                    { symbol: 'EUN5.DE', short: 'EUN5', name: 'iShares € Corporativos', isin: 'IE00B3F81R35', market: 'XETRA' },
+                    { symbol: 'EUNW.DE', short: 'EUNW', name: 'iShares € High Yield', isin: 'IE00B66F4759', market: 'XETRA' },
+                    { symbol: 'VJPN.DE', short: 'VJPN', name: 'Vanguard FTSE Japan', isin: 'IE00B95PGT31', market: 'XETRA' },
+                    { symbol: 'SXR1.DE', short: 'SXR1', name: 'iShares Pacífico ex-JP', isin: 'IE00B52MJY50', market: 'XETRA' },
+                    { symbol: 'ICGA.DE', short: 'ICGA', name: 'iShares MSCI China', isin: 'IE00BJ5JPG56', market: 'XETRA' },
+                    { symbol: 'JEDI.DE', short: 'JEDI', name: 'VanEck Espacio', isin: 'IE000YU9K6K2', market: 'XETRA' },
+                    { symbol: 'SEC0.DE', short: 'SEC0', name: 'iShares Semicond. Glob.', isin: 'IE000I8KRLL9', market: 'XETRA' },
+                    { symbol: 'VVGM.DE', short: 'VVGM', name: 'VanEck Wide Moat', market: 'XETRA' },
+                    { symbol: 'CEBL.DE', short: 'CEBL', name: 'iShares Asia Emergente', isin: 'IE00B5L8K969', market: 'XETRA' },
+                    { symbol: 'SCHD', short: 'SCHD', name: 'Schwab US Dividend', isin: 'US8085247976', market: 'ARCA' },
+                    { symbol: 'XLK', short: 'XLK', name: 'Technology Sector', isin: 'US81369Y8030', market: 'ARCA' },
+                    { symbol: 'XLY', short: 'XLY', name: 'Consumer Discretionary', isin: 'US81369Y4070', market: 'ARCA' },
+                    { symbol: 'XLP', short: 'XLP', name: 'Consumer Staples', isin: 'US81369Y3080', market: 'ARCA' },
+                    { symbol: 'XLI', short: 'XLI', name: 'Industrial Sector', isin: 'US81369Y7040', market: 'ARCA' },
+                    { symbol: 'XLU', short: 'XLU', name: 'Utilities Sector', isin: 'US81369Y8865', market: 'ARCA' },
+                    { symbol: 'XLB', short: 'XLB', name: 'Materials Sector', isin: 'US81369Y1001', market: 'ARCA' },
+                    { symbol: 'XLC', short: 'XLC', name: 'Communication Sector', isin: 'US81369Y8527', market: 'ARCA' },
+                    { symbol: 'KRE', short: 'KRE', name: 'SPDR Regional Banking', isin: 'US78464A6982', market: 'ARCA' },
+                    { symbol: 'ITA', short: 'ITA', name: 'iShares US Defense', isin: 'US4642887602', market: 'BATS' },
+                    { symbol: 'JETS', short: 'JETS', name: 'US Global Jets', isin: 'US26922A8421', market: 'ARCA' },
+                    { symbol: 'IGV', short: 'IGV', name: 'iShares US Software', isin: 'US4642875151', market: 'BATS' },
+                    { symbol: 'CIBR', short: 'CIBR', name: 'First Trust Cybersec.', isin: 'US33734X8469', market: 'NASDAQ' },
+                    { symbol: 'EWG', short: 'EWG', name: 'iShares MSCI Germany', isin: 'US4642868065', market: 'ARCA' },
+                    { symbol: 'EWW', short: 'EWW', name: 'iShares MSCI Mexico', isin: 'US4642868222', market: 'ARCA' },
+                    { symbol: 'EWT', short: 'EWT', name: 'iShares MSCI Taiwan', market: 'ARCA' },
+                    { symbol: 'EIDO', short: 'EIDO', name: 'iShares Indonesia', isin: 'US46429B3096', market: 'ARCA' },
+                    { symbol: 'ETHA', short: 'ETHA', name: 'iShares Ethereum Trust', isin: 'US46438R1059', market: 'NASDAQ' }
                 ]
               },
 
@@ -3900,7 +4100,57 @@
                     { symbol: '0P00016YQ5.F', short: 'AZVAL', name: 'azValor Internacional', isin: 'ES0112611001', market: 'NAV' },
                     { symbol: '0P0001572X.F', short: 'MAGAL', name: 'Magallanes European Eq.', isin: 'ES0159259011', market: 'NAV' },
                     { symbol: '0P00000P2M.F', short: 'BESTI', name: 'Bestinver Internacional', isin: 'ES0114638036', market: 'NAV' },
-                    { symbol: '0P00011MD7.F', short: 'TRUEV', name: 'True Value', isin: 'ES0180792006', market: 'NAV' }
+                    { symbol: '0P00011MD7.F', short: 'TRUEV', name: 'True Value', isin: 'ES0180792006', market: 'NAV' },
+                    { symbol: '0P00019W2Q.F', short: 'COB.I', name: 'Cobas Iberia', isin: 'ES0119184002', market: 'NAV' },
+                    { symbol: '0P00016YQ4.F', short: 'AZV.I', name: 'azValor Iberia', isin: 'ES0112616000', market: 'NAV' },
+                    { symbol: '0P0001C9AX.F', short: 'AZV.B', name: 'azValor Blue Chips', market: 'NAV' },
+                    { symbol: '0P0001F2GG.F', short: 'AZV.M', name: 'azValor Managers', isin: 'ES0112602000', market: 'NAV' },
+                    { symbol: '0P0001572U.F', short: 'MAG.I', name: 'Magallanes Iberian', isin: 'ES0159201013', market: 'NAV' },
+                    { symbol: '0P0001A00O.F', short: 'MAG.M', name: 'Magallanes Microcaps', isin: 'ES0159202011', market: 'NAV' },
+                    { symbol: '0P00000P2N.F', short: 'BES.B', name: 'Bestinver Bolsa', isin: 'ES0147622031', market: 'NAV' },
+                    { symbol: '0P0001DFE8.F', short: 'HOR.V', name: 'Horos Value Int.', isin: 'ES0146309002', market: 'NAV' },
+                    { symbol: '0P0001DFE7.F', short: 'HOR.I', name: 'Horos Value Iberia', isin: 'ES0146311008', market: 'NAV' },
+                    { symbol: '0P0001YE65.F', short: 'HAMCO', name: 'Hamco Global Value', market: 'NAV' },
+                    { symbol: '0P0001QYEF.F', short: 'BAELO', name: 'Baelo Dividendo Crec.', market: 'NAV' },
+                    { symbol: '0P000168OI.F', short: 'NUMAN', name: 'Numantia Patrimonio', isin: 'ES0173311103', market: 'NAV' },
+                    { symbol: '0P0001F2GI.F', short: 'RIVER', name: 'River Patrimonio', market: 'NAV' },
+                    { symbol: '0P00000DN8.F', short: 'R4.ES', name: 'Renta 4 Bolsa España', isin: 'ES0173394034', market: 'NAV' },
+                    { symbol: '0P00000PIK.F', short: 'BK.DV', name: 'Bankinter Div. Europa', isin: 'ES0114802038', market: 'NAV' },
+                    { symbol: '0P0001A01R.F', short: 'META.', name: 'Metavalor Internac.', market: 'NAV' },
+                    { symbol: '0P00013TV9.F', short: 'AVANT', name: 'Avantage Fund', isin: 'ES0112231008', market: 'NAV' },
+                    { symbol: '0P0001MRGW.F', short: 'MY.NQ', name: 'MyInvestor Nasdaq 100', isin: 'ES0165265002', market: 'NAV' },
+                    { symbol: '0P0001MRGY.F', short: 'MY.EQ', name: 'MyInvestor S&P Equip.', isin: 'ES0165242001', market: 'NAV' },
+                    { symbol: '0P00000TJ8.F', short: 'CARTX', name: 'Cartesio X', isin: 'ES0116567035', market: 'NAV' },
+                    { symbol: '0P0001QF9P.F', short: 'VALEN', name: 'Valentum', market: 'NAV' },
+                    { symbol: '0P00001BAU.F', short: 'OKAVA', name: 'Okavango Delta', isin: 'ES0167211038', market: 'NAV' },
+                    { symbol: '0P0001H7WN.F', short: 'INDEX', name: 'Indexa RV Mixta 75', isin: 'ES0148181003', market: 'NAV' },
+                    { symbol: '0P00000J0R.F', short: 'DUNAS', name: 'Dunas Valor Prudente', isin: 'ES0175437005', market: 'NAV' },
+                    { symbol: '0P00012PP6.F', short: 'A.MSW', name: 'Amundi MSCI World', isin: 'LU0996182563', market: 'NAV' },
+                    { symbol: '0P00000SUJ.F', short: 'V.500', name: 'Vanguard US 500 €', isin: 'IE0032126645', market: 'NAV' },
+                    { symbol: '0P00012I6A.F', short: 'V.EM', name: 'Vanguard Emergentes €', isin: 'IE0031786696', market: 'NAV' },
+                    { symbol: '0P0001CLDK.F', short: 'F.MSW', name: 'Fidelity MSCI World', isin: 'IE00BYX5NX33', market: 'NAV' },
+                    { symbol: '0P0001LJIT.F', short: 'V.BON', name: 'Vanguard Global Bond', market: 'NAV' },
+                    { symbol: '0P00008ZD8.F', short: 'F.EUR', name: 'Fidelity Europ. Growth', isin: 'LU0296857971', market: 'NAV' },
+                    { symbol: '0P00006DAB.F', short: 'F.IBE', name: 'Fidelity Iberia', market: 'NAV' },
+                    { symbol: '0P00000D6I.F', short: 'F.TEC', name: 'Fidelity Global Tech', isin: 'LU0099574567', market: 'NAV' },
+                    { symbol: '0P00000FB4.F', short: 'C.PAT', name: 'Carmignac Patrimoine', isin: 'FR0010135103', market: 'NAV' },
+                    { symbol: '0P00000FB2.F', short: 'C.INV', name: 'Carmignac Investiss.', market: 'NAV' },
+                    { symbol: '0P00000FAP.F', short: 'C.EME', name: 'Carmignac Emergents', isin: 'FR0010149302', market: 'NAV' },
+                    { symbol: '0P0000TO0A.F', short: 'COMGE', name: 'Comgest Monde', isin: 'FR0011007251', market: 'NAV' },
+                    { symbol: '0P0000AEQ2.F', short: 'MS.GB', name: 'MS Global Brands', market: 'NAV' },
+                    { symbol: '0P0001D6R5.F', short: 'MS.GO', name: 'MS Global Opportunity', market: 'NAV' },
+                    { symbol: '0P00000BJZ.F', short: 'P.AGU', name: 'Pictet Water', market: 'NAV' },
+                    { symbol: '0P00016UT5.F', short: 'P.ROB', name: 'Pictet Robotics', isin: 'LU1279334210', market: 'NAV' },
+                    { symbol: '0P0000G7PG.F', short: 'P.DIG', name: 'Pictet Digital', market: 'NAV' },
+                    { symbol: '0P00006SZ0.F', short: 'P.SEG', name: 'Pictet Security', market: 'NAV' },
+                    { symbol: '0P00007WAK.F', short: 'P.BIO', name: 'Pictet Biotech', market: 'NAV' },
+                    { symbol: '0P0000I3WF.F', short: 'P.MEG', name: 'Pictet Megatrend', isin: 'LU0386882277', market: 'NAV' },
+                    { symbol: '0P00000G7B.F', short: 'D.DIV', name: 'DWS Top Dividende', isin: 'DE0009848119', market: 'NAV' },
+                    { symbol: '0P00000CV2.F', short: 'D.IA', name: 'DWS Artificial Intel.', isin: 'DE0008474149', market: 'NAV' },
+                    { symbol: '0P0000CNWB.F', short: 'N.CLI', name: 'Nordea Global Climate', market: 'NAV' },
+                    { symbol: '0P00001N5G.F', short: 'N.EST', name: 'Nordea Stable Return', market: 'NAV' },
+                    { symbol: '0P0000GACF.F', short: 'SEILE', name: 'Seilern World Growth', market: 'NAV' },
+                    { symbol: '0P0000VGFK.F', short: 'ECHIQ', name: 'Echiquier World Growth', market: 'NAV' }
                 ]
               }
             };
@@ -4002,8 +4252,8 @@
             const SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'C$', USX: '¢', GBp: 'p' };
 
             function guessCurrency(meta) {
-                if (/^(XETRA|EURONEXT|BME)$/.test(meta.market) || /\.(DE|MC|PA|AS|F)$/.test(meta.symbol) || meta.symbol === 'TTF=F') return 'EUR';
-                if (/^(ZC|ZW|KE|ZS|ZL|ZO|ZR|KC|SB|CT|OJ|LE|HE|GF|CB)=F$/.test(meta.symbol)) return 'USX';
+                if (/^(XETRA|EURONEXT|BME)$/.test(meta.market) || /\.(DE|MC|PA|AS|MI|F)$/.test(meta.symbol) || meta.symbol === 'TTF=F') return 'EUR';
+                if (/^(ZC|ZW|KE|ZS|ZL|ZO|ZR|KC|SB|CT|OJ|LE|HE|GF|CB|DY|GNF|AUP)=F$/.test(meta.symbol)) return 'USX';
                 return meta.symbol.endsWith('.TO') ? 'CAD' : 'USD';
             }
             function fmtPrice(v, currency) {
@@ -4204,7 +4454,7 @@
                         }
                     }
                 }
-                await Promise.all(Array.from({ length: 8 }, worker));
+                await Promise.all(Array.from({ length: 14 }, worker));
             }
 
             function wsWanted() {
@@ -4626,7 +4876,7 @@
                 else if (a.category === 'funds') out.push(['Morningstar', 'https://www.morningstar.es/es/screener/fund.aspx#?search=' + q]);
                 else out.push(['Yahoo Finance', 'https://finance.yahoo.com/quote/' + encodeURIComponent(a.symbol)]);
                 if (a.symbol.startsWith('0P')) return out; // TradingView no cotiza fondos europeos
-                const tv = a.category === 'crypto' ? 'BINANCE:' + a.symbol : (a.symbol.endsWith('.L') ? 'LSE:' : '') + a.symbol.replace(/\.(MC|DE|PA|AS|L)$/, '').replace('=F', '1!');
+                const tv = a.category === 'crypto' ? 'BINANCE:' + a.symbol : (a.symbol.endsWith('.L') ? 'LSE:' : a.symbol.endsWith('.MI') ? 'MIL:' : '') + a.symbol.replace(/\.(MC|DE|PA|AS|L|MI)$/, '').replace('=F', '1!');
                 out.push(['TradingView', 'https://es.tradingview.com/chart/?symbol=' + encodeURIComponent(tv)]);
                 return out;
             }
